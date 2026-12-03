@@ -1,0 +1,16 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{jcp-manuscript}[2026/12/01 JCP manuscript settings]
+\RequirePackage[numbers,sort&compress]{natbib}
+
+% CAS 2.4 prints an empty ORCID footnote when no author provides an ID.
+\ExplSyntaxOn
+\cs_new_eq:NN \jcp_print_orcid: \printorcid
+\RenewDocumentCommand \printorcid { }
+  { \seq_if_empty:NF \g_stm_orcid_seq { \jcp_print_orcid: } }
+\ExplSyntaxOff
+
+% CAS sets a generic PDF subject while composing the title.
+\AddToHook{cmd/maketitle/after}{%
+  \hypersetup{pdfsubject={Journal of Computational Physics}}%
+}
+\endinput

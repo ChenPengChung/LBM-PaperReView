@@ -1,21 +1,22 @@
-\documentclass[11pt]{article}
+\makeatletter
+\def\input@path{{JCP/els-cas-templates/}}
+\makeatother
+\documentclass[a4paper,fleqn]{cas-sc}
 
 % ---------------------------------------------------------------------------
 %  A Jacobian-Weighted Volumetric Density Correction for Mass Conservation
 %  in Curvilinear Lattice-Boltzmann Flows
 %
-%  Compiles with: pdflatex (1-2 passes). No bibtex required.
+%  Journal of Computational Physics draft. Compile with latexmk -pdf.
 % ---------------------------------------------------------------------------
 
-\usepackage{amsmath}
-\usepackage{amssymb}
 \usepackage{amsthm}
-\usepackage[margin=1in]{geometry}
-\usepackage{booktabs}
 \usepackage{listings}
-\usepackage{xcolor}
-\usepackage{graphicx}
-\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{tabularx}
+\usepackage{placeins}
+\usepackage{jcp-manuscript}
+\Urlmuskip=0mu plus 2mu\relax
+\setlength{\emergencystretch}{2em}
 
 % --- CJK (Traditional Chinese abstract). Use CJKutf8 which ships with TeX Live
 %     and works with pdflatex without external setup. ---
@@ -57,17 +58,14 @@
 % --- Path / inline-code convenience macro ---
 \providecommand{\path}[1]{\texttt{#1}}
 
-\title{A Jacobian-Weighted Volumetric Density Correction for\\
-       Mass Conservation in Curvilinear Lattice-Boltzmann Flows}
-
-\author{%
-  Corresponding author\\
-  \small Periodic-Hill D3Q19 GILBM Solver Group
-}
-\date{\today}
-
 \begin{document}
-\maketitle
+
+\shorttitle{Mass conservation in curvilinear lattice-Boltzmann flows}
+\shortauthors{Periodic-Hill D3Q19 GILBM Solver Group}
+\title[mode=title]{A Jacobian-Weighted Volumetric Density Correction for
+Mass Conservation in Curvilinear Lattice-Boltzmann Flows}
+\author[1]{Corresponding author}
+\affiliation[1]{op={},organization={Periodic-Hill D3Q19 GILBM Solver Group}}
 
 % ===========================================================================
 %  ABSTRACT (English) + 摘要 (Traditional Chinese) + Keywords
@@ -107,12 +105,18 @@ inject no spurious mass, leaving the volumetric corrector as the sole, controlle
 mass channel.
 \end{abstract}
 
-\begin{center}
+\begin{keywords}
+lattice Boltzmann method \sep mass conservation \sep curvilinear / body-fitted mesh
+\sep median-dual control volume \sep Gauss--Legendre quadrature
+\sep Jacobian metric \sep partition of unity \sep periodic hill
+\sep MRT collision \sep Guo forcing
+\end{keywords}
+
+\maketitle
+\hypersetup{pdfauthor={Corresponding author}}
+
 \begin{CJK}{UTF8}{bsmi}
-\textbf{摘要}\\[4pt]
-\end{CJK}
-\begin{minipage}{0.92\textwidth}
-\begin{CJK}{UTF8}{bsmi}
+\section*{\mdseries 摘要}
 \small
 貼體（曲線）格子波茲曼（LBM）模擬牆束湍流時，全域平均密度會隨時間緩慢漂移，且此漂移與網格相關。
 該漂移並非物理質量源，而是弱可壓縮時間推進殘留的可壓縮性誤差；在拉伸網格上，無法以「對節點密度取單位權重求和」這種素樸方式消除：此種求和實為在計算空間上積分，會以局部 Jacobian 的倒數加權每個物理區域，使受控平均偏向節點密集（小網格）區。本文提出唯一與網格無關的修正法：以體積加權的密度調節器，調控真正的物理質量
@@ -120,16 +124,6 @@ $M=\int_\Omega\rho\,dV$。每個格點賦予中位對偶（median-dual）控制�
 $f_0$ 的單一均勻位移，將體積加權平均
 $\langle\rho\rangle_V=\sum_p w_p\rho_p/\sum_p w_p$ 一次回復為 1。我們證明修正子的三項精確性質：中位對偶權重構成精確的單位分割（$\sum_p w_p=V_{\mathrm{mesh}}$）、位移不影響動量（靜止速度 $\mathbf e_0=\mathbf0$）、以及單次套用即回復單位平均（單位增益不動點）。建立 $w_p$ 所需的網格體積以兩法計算：精確直弦 Shoelace 面積（方法 0），以及對以五次 Lagrange 內插重建之平面內 Jacobian $J_{2D}$ 施以 $3\times3$ Gauss--Legendre 求積（方法 1）。獨立主機端驗證確認該求積對五次以下多項式精確，方法 1 在一個真正二維（不可分離）的曲線測試映射上達六階收斂、而直弦方法 0 鎖在 $O(h^2)$，且質量調節器在保持動量精確守恆下將 $\langle\rho\rangle_V$ 回復至約化捨入精度（生產規模約 $\sim\!10^{-12}$、小型驗證程式約 $\sim\!10^{-16}$）。文中並給出 D3Q19 GILBM 實作的完整理論$\leftrightarrow$程式碼對照，以及驗證 MRT 碰撞算子與 Guo 體積力不注入任何虛假質量的獨立紀錄，使體積修正子成為方案中唯一受控的質量通道。
 \end{CJK}
-\end{minipage}
-\end{center}
-
-\vspace{4pt}
-\noindent\textbf{Keywords:} lattice Boltzmann method; mass conservation;
-curvilinear / body-fitted mesh; median-dual control volume; Gauss--Legendre
-quadrature; Jacobian metric; partition of unity; periodic hill; MRT collision;
-Guo forcing.
-
-\tableofcontents
 
 % ===========================================================================
 \section{Introduction}
@@ -750,7 +744,7 @@ as the quadrature is refined per cell --- it is a property of the chorded domain
 not of the integration rule.
 
 \paragraph{Method~1 --- Jacobian $3\times3$ Gauss--Legendre.}
-The second estimator (\texttt{ComputeJacobianMassCorrectionWeights}) integrates
+The second estimator (\texttt{ComputeJacobian\allowbreak Mass\allowbreak Correction\allowbreak Weights}) integrates
 the in-plane metric $J_{2D}$ with the tensor-product GL-3 rule
 \eqref{eq:Ajac}--\eqref{eq:GL3}. The decisive point for the error analysis is that
 the solver does \emph{not} feed a closed-form $J_{2D}$ to the quadrature: the Gauss
@@ -962,7 +956,7 @@ falls to the floating-point floor of the parallel reduction by the finest grids.
 corrector itself is algebraically exact \eqref{eq:na-oneshot}, so the overall
 mass-closure error is set by the conditioning analysis of \S\ref{sec:na-N3}.
 
-\begin{table}[t]
+\begin{table}[pos=t]
   \centering
   \caption{Error budget for the curvilinear mass-conservation corrector.
   $h$ is the cell size, $n\sim10^6$ the number of interior reduction nodes,
@@ -970,9 +964,11 @@ mass-closure error is set by the conditioning analysis of \S\ref{sec:na-N3}.
   errors refer to the area integral $A(j,k)$ of \eqref{eq:na-Adef}; ``Global''
   aggregates over the $O(h^{-2})$ cross-section cells or the $n$ nodes.}
   \label{tab:na-budget}
-  \small
-  \resizebox{\textwidth}{!}{%
-  \begin{tabular}{@{}llll@{}}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.18\linewidth}
+    >{\raggedright\arraybackslash}X@{}}
     \toprule
     Source & Mechanism & Per-cell order & Global magnitude \\
     \midrule
@@ -985,7 +981,7 @@ mass-closure error is set by the conditioning analysis of \S\ref{sec:na-N3}.
     Reduction (two-level: block tree + host seq.) & intra-block tree, then sequential host sum & --- & $O(\varepsilon\,n/B)\approx9\times10^{-13}$ ($B{=}256$) \\
     Cross-rank \texttt{MPI\_Reduce} & non-associative FP, fixed order   & --- & reproducible; $O(\varepsilon\,n/B)$ jitter on rank-count change \\
     \bottomrule
-  \end{tabular}}
+  \end{tabularx}
 \end{table}
 
 \noindent
@@ -1013,7 +1009,7 @@ are tested in isolation from the production code path.
 
 \subsection{E1: GL-3 polynomial exactness}
 
-\begin{table}[t]
+\begin{table}[pos=t]
 \centering
 \caption{Polynomial exactness of the tensor 3-point Gauss--Legendre rule
 ($\int_0^1\xi^m\,d\xi$) used in the cell-volume scheme. Machine-zero error for
@@ -1045,7 +1041,7 @@ exactness.
 
 \subsection{E2: \texorpdfstring{$h$}{h}-refinement convergence}
 
-\begin{table}[t]
+\begin{table}[pos=t]
 \centering
 \caption{Grid-convergence of the cross-section area on a genuinely two-dimensional,
 \emph{non-separable} curvilinear $y$--$z$ map: $y=\xi$,
@@ -1212,9 +1208,16 @@ identity that holds to IEEE-double rounding ($\sim\!10^{-13}$) --- \emph{not}
 bitwise --- on a bit-closed periodic mesh, and is degraded only by the grid's own
 seam-closure tolerance, not by the algorithm.
 
-\begin{table}[t]
+\begin{table}[pos=t]
 \centering
 \small
+\caption{Three-tier decomposition of the Method-0 partition-of-unity gap on the
+production grid. The measured $1.25\times10^{-7}$ closure defect is
+\emph{geometry}, dominated by the grid's streamwise seam ($\sim\!3\times10^{-6}$
+non-closure); floating-point non-associativity (summation/MPI order) is the
+$\sim\!10^{-12}$ sub-effect, and the bit-closed mesh recovers the
+$\sim\!10^{-13}$ rounding floor.}
+\label{tab:E4-tiers}
 \begin{tabular}{lccc}
 \toprule
 contribution to $\Sigma_w-V_{\mathrm{disc}}$ & abs & rel & ULP \\
@@ -1224,13 +1227,6 @@ $jp{=}1$ vs $jp{=}32$ summation order (MPI)  & $\sim\!4\times10^{-10}$ & $\sim\!
 IEEE rounding floor (closed-seam control)    & $9.3\times10^{-11}$ & $8.1\times10^{-13}$ & $6.5\times10^{3}$ \\
 \bottomrule
 \end{tabular}
-\caption{Three-tier decomposition of the Method-0 partition-of-unity gap on the
-production grid. The measured $1.25\times10^{-7}$ closure defect is
-\emph{geometry}, dominated by the grid's streamwise seam ($\sim\!3\times10^{-6}$
-non-closure); floating-point non-associativity (summation/MPI order) is the
-$\sim\!10^{-12}$ sub-effect, and the bit-closed mesh recovers the
-$\sim\!10^{-13}$ rounding floor.}
-\label{tab:E4-tiers}
 \end{table}
 
 \paragraph{Comparison to the analytic hill volume.}
@@ -1286,11 +1282,17 @@ cited files.
 \subsection{Theory\texorpdfstring{$\leftrightarrow$}{<->}code correspondence}
 \label{sec:impl:table}
 
-\begin{table}[ht]
+\begin{table}[pos=!ht,abovecap=0pt]
 \centering
-\small
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lll@{}}
+\caption{Each mathematical object maps to exactly one function/line range in the
+source.}
+\label{tab:corr}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.9}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+  >{\raggedright\arraybackslash}p{0.34\linewidth}
+  >{\raggedright\arraybackslash}p{0.29\linewidth}@{}}
 \toprule
 Symbol / step & Realizing function & Location \\
 \midrule
@@ -1306,30 +1308,28 @@ RelErr $<10^{-12}$ vs.\ discrete mesh & \texttt{VerifyPhysicalDomainVolume3D} & 
 $\sum_p w_p\rho_p$ (interior reduction) & \texttt{ReduceRhoWeightedSum\_Kernel} & \path{evolution.h}:47--80 \\
 $\langle\rho\rangle_V=(\sum_p w_p\rho_p)/V$ & \texttt{ComputeVolumeWeightedRhoAverageRoot} & \path{evolution.h}:424--443 \\
 $\delta\rho=1-\langle\rho\rangle_V$ + \texttt{MPI\_Bcast} & \texttt{UpdateVolumeWeightedMassCorrection} & \path{evolution.h}:445--453 \\
-$\rho\!\leftarrow\!\rho+\delta\rho$, $f_0\!\leftarrow\!f_0+\delta\rho$ & fused collision kernel (apply site) & \path{gilbm/evolution\_gilbm/1.algorithm1.h}:407--411 \\
+$\rho\!\leftarrow\!\rho+\delta\rho$, $f_0\!\leftarrow\!f_0+\delta\rho$ & fused collision kernel (apply site) & \path{gilbm/evolution_gilbm/1.algorithm1.h}:407--411 \\
 $V=\sum_p w_p$ via \texttt{MPI\_Allreduce} & \texttt{rho\_cv\_global\_volume} & \path{evolution.h}:149,333 \\
-$J_{2D}=\det\partial(y,z)/\partial(\xi,\zeta)$ & \texttt{ComputeMetricTerms\_Full} & \path{gilbm/metric\_terms.h}:160--161 (\#incl.\ at \path{main.cu}:233) \\
+$J_{2D}=\det\partial(y,z)/\partial(\xi,\zeta)$ & \texttt{ComputeMetricTerms\_Full} & \path{gilbm/metric_terms.h}:160--161 (\#incl.\ at \path{main.cu}:233) \\
 ghost-row exchange of $J_{2D}$ (6-pt stencil) & \texttt{MPI\_Sendrecv} loop & \path{main.cu}:743--749 (list :741) \\
 method selection + verification wiring & init block & \path{main.cu}:763--769 \\
 compile-time method switch (default $1$) & \texttt{CELL\_VOLUME\_METHOD} & \path{variables.h}:342--347 \\
 \bottomrule
-\end{tabular}}
-\caption{Each mathematical object maps to exactly one function/line range in the
-source.}
-\label{tab:corr}
+\end{tabularx}
 \end{table}
 
+\FloatBarrier
 \subsection{Key kernels (verbatim)}
 \label{sec:impl:listings}
 
 \noindent\emph{Note.} In the listings below the executable lines are reproduced
 verbatim from the solver source; only the inline comments have been translated from
 the original Traditional-Chinese for readability (e.g.\ the apply-site comment in
-\path{gilbm/evolution\_gilbm/1.algorithm1.h}:407--411).
+\path{gilbm/evolution_gilbm/1.algorithm1.h}:407--411).
 
 \subsubsection{Shoelace cell volume}
 The planar quadrilateral area uses the surveyor (Gauss) formula on the four corners
-$(y,z)$ at $(j,k),(j{+}1,k),(j{+}1,k{+}1),(j,k{+}1)$, multiplied by the spanwise
+$(y,z)$ at $(j,k)$, $(j{+}1,k)$, $(j{+}1,k{+}1)$, $(j,k{+}1)$, multiplied by the spanwise
 width.
 
 \begin{lstlisting}[caption={Shoelace cell volume (\texttt{evolution.h}:82--103).}]
@@ -1551,9 +1551,9 @@ governor'' with unit feedback gain.
 The default is \texttt{1} (Jacobian-GL). The entire
 \texttt{ComputeJacobianMassCorrectionWeights} body is wrapped in
 \texttt{\#if CELL\_VOLUME\_METHOD == 1} (\path{evolution.h}:233--362), so Method~0
-builds compile only \texttt{InitializeMassCorrectionWeights}. \path{main.cu}:763--769
+builds compile only \texttt{Initialize\allowbreak Mass\allowbreak CorrectionWeights}. \path{main.cu}:763--769
 wires the choice: under Method~1 it calls
-\texttt{ComputeJacobianMassCorrectionWeights(J\_2D\_h, \&shoelace\_vol)} then verifies
+\texttt{ComputeJacobian\allowbreak MassCorrectionWeights(\allowbreak J\_2D\_h, \&shoelace\_vol)} then verifies
 \emph{both} the Shoelace and Jacobian-GL volumes; otherwise it verifies the single
 Shoelace volume.
 
@@ -1589,7 +1589,7 @@ the Jacobian-weight code then allows $j$-stencils into the ghost rows
 physical wall-normal nodes (\texttt{k\_lo\_J = 3}, \texttt{k\_hi\_J = NZ6-4}).
 
 \paragraph{The \texorpdfstring{$f_0$}{f0} rest-population injection invariant.}
-The reduction kernel \texttt{ReduceRhoWeightedSum\_Kernel}
+The reduction kernel \texttt{ReduceRho\allowbreak Weighted\allowbreak Sum\allowbreak\_Kernel}
 (\path{evolution.h}:47--80) sums $\rho_p\,w_p$ over exactly the interior unique-node
 box that the corrector later modifies ($i=3..\text{NX6}{-}5$,
 $j=3..\text{NYD6}{-}5$, $k=3..\text{NZ6}{-}4$), guaranteeing the averaged and
@@ -1858,42 +1858,15 @@ D.~d'Humi\`eres, I.~Ginzburg, M.~Krafczyk, P.~Lallemand, and L.-S. Luo,
 \newblock \emph{Philosophical Transactions of the Royal Society A} \textbf{360}(1792),
 360--451, 2002.
 
-\bibitem{GuoZhengShi2002}
-Z.~Guo, C.~Zheng, and B.~Shi,
-\newblock Discrete lattice effects on the forcing term in the lattice Boltzmann method,
-\newblock \emph{Physical Review E} \textbf{65}(4), 046308, 2002.
-
 \bibitem{Kruger2017}
 T.~Kr\"uger, H.~Kusumaatmaja, A.~Kuzmin, O.~Shardt, G.~Silva, and E.~M. Viggen,
 \newblock \emph{The Lattice Boltzmann Method: Principles and Practice},
 \newblock Springer, Cham, 2017.
 
-\bibitem{He1997}
-X.~He and L.-S. Luo,
-\newblock Theory of the lattice Boltzmann method: From the Boltzmann equation to the
-lattice Boltzmann equation,
-\newblock \emph{Physical Review E} \textbf{56}(6), 6811--6817, 1997.
-
-\bibitem{FilippovaHanel1998}
-O.~Filippova and D.~H\"anel,
-\newblock Grid refinement for lattice-BGK models,
-\newblock \emph{Journal of Computational Physics} \textbf{147}(1), 219--228, 1998.
-
-\bibitem{StoerBulirsch2002}
-J.~Stoer and R.~Bulirsch,
-\newblock \emph{Introduction to Numerical Analysis}, 3rd ed.,
-\newblock Springer, New York, 2002.
-
-\bibitem{DavisRabinowitz1984}
-P.~J. Davis and P.~Rabinowitz,
-\newblock \emph{Methods of Numerical Integration}, 2nd ed.,
-\newblock Academic Press, Orlando, 1984.
-
-\bibitem{Barth1991}
-T.~J. Barth,
-\newblock Aspects of unstructured grids and finite-volume solvers for the Euler and
-Navier--Stokes equations,
-\newblock \emph{AGARD/VKI Lecture Series} 1991-05 (von Karman Institute), 1991.
+\bibitem{Succi2001}
+S.~Succi,
+\newblock \emph{The Lattice Boltzmann Equation for Fluid Dynamics and Beyond},
+\newblock Oxford University Press, Oxford, 2001.
 
 \bibitem{Frohlich2005}
 J.~Fr\"ohlich, C.~P. Mellen, W.~Rodi, L.~Temmerman, and M.~A. Leschziner,
@@ -1907,10 +1880,37 @@ M.~Breuer, N.~Peller, C.~Rapp, and M.~Manhart,
 of Reynolds numbers,
 \newblock \emph{Computers \& Fluids} \textbf{38}(2), 433--457, 2009.
 
-\bibitem{Succi2001}
-S.~Succi,
-\newblock \emph{The Lattice Boltzmann Equation for Fluid Dynamics and Beyond},
-\newblock Oxford University Press, Oxford, 2001.
+\bibitem{He1997}
+X.~He and L.-S. Luo,
+\newblock Theory of the lattice Boltzmann method: From the Boltzmann equation to the
+lattice Boltzmann equation,
+\newblock \emph{Physical Review E} \textbf{56}(6), 6811--6817, 1997.
+
+\bibitem{FilippovaHanel1998}
+O.~Filippova and D.~H\"anel,
+\newblock Grid refinement for lattice-BGK models,
+\newblock \emph{Journal of Computational Physics} \textbf{147}(1), 219--228, 1998.
+
+\bibitem{Barth1991}
+T.~J. Barth,
+\newblock Aspects of unstructured grids and finite-volume solvers for the Euler and
+Navier--Stokes equations,
+\newblock \emph{AGARD/VKI Lecture Series} 1991-05 (von Karman Institute), 1991.
+
+\bibitem{StoerBulirsch2002}
+J.~Stoer and R.~Bulirsch,
+\newblock \emph{Introduction to Numerical Analysis}, 3rd ed.,
+\newblock Springer, New York, 2002.
+
+\bibitem{DavisRabinowitz1984}
+P.~J. Davis and P.~Rabinowitz,
+\newblock \emph{Methods of Numerical Integration}, 2nd ed.,
+\newblock Academic Press, Orlando, 1984.
+
+\bibitem{GuoZhengShi2002}
+Z.~Guo, C.~Zheng, and B.~Shi,
+\newblock Discrete lattice effects on the forcing term in the lattice Boltzmann method,
+\newblock \emph{Physical Review E} \textbf{65}(4), 046308, 2002.
 
 \end{thebibliography}
 

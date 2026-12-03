@@ -1,11 +1,11 @@
-\documentclass[preprint,11pt]{elsarticle}
+\makeatletter
+\def\input@path{{JCP/els-cas-templates/}}
+\makeatother
+\documentclass[a4paper,fleqn]{cas-sc}
 
-\usepackage{amsmath}
-\usepackage{amssymb}
+\usepackage{jcp-manuscript}
 \usepackage{mathtools}
 \usepackage{amsthm}
-\usepackage{booktabs}
-\usepackage[hidelinks]{hyperref}
 
 \newtheorem{lemma}{Lemma}
 \newtheorem{proposition}{Proposition}
@@ -18,19 +18,19 @@
 \newcommand{\Deltafour}{\Delta_{\alpha\beta\gamma\delta}}
 \newcommand{\sumi}{\sum_i}
 
-\journal{Notes on the lattice Boltzmann equilibrium moment hierarchy}
-
 \begin{document}
 
-\begin{frontmatter}
+\shorttitle{Notes on the lattice Boltzmann equilibrium moment hierarchy}
+\shortauthors{P.-C. Chen}
 
-\title{On the velocity moments of the lattice Boltzmann equilibrium:
+\title[mode=title]{On the velocity moments of the lattice Boltzmann equilibrium:
 second- and third-order results, and the structural cubic defect of the
 D3Q27 lattice}
 
-\author{Peng-Chung Chen}
-\address{Computational Fluid Dynamics Laboratory, Department of Power
-Mechanical Engineering, National Tsing Hua University, Hsinchu 30013, Taiwan}
+\author[1]{Peng-Chung Chen}
+\affiliation[1]{organization={Computational Fluid Dynamics Laboratory, Department
+of Power Mechanical Engineering, National Tsing Hua University},
+city={Hsinchu}, postcode={30013}, country={Taiwan}}
 
 \begin{abstract}
 The discrete velocity moments of the lattice Boltzmann (LB) equilibrium are
@@ -56,13 +56,14 @@ resolution through the cumulant collision operator, whose equilibrium
 possesses only a finite number of non-vanishing cumulants.
 \end{abstract}
 
-\begin{keyword}
+\begin{keywords}
 lattice Boltzmann method \sep equilibrium distribution \sep velocity moments
 \sep Hermite expansion \sep Galilean invariance \sep cumulant collision
 operator \sep D3Q27
-\end{keyword}
+\end{keywords}
 
-\end{frontmatter}
+\maketitle
+\hypersetup{pdfauthor={Peng-Chung Chen}}
 
 \section{Introduction}
 \label{sec:intro}
@@ -77,11 +78,11 @@ equations the scheme realises and at what order in the Mach number.
 
 A recurring source of confusion is that the third-order moment is reported in
 two different forms. Derivations that begin from continuous kinetic theory
-(e.g.\ \citealp{HeLuo1997,ShanYuanChen2006}) list the third moment of the
+(e.g.\ Refs.~\citep{HeLuo1997,ShanYuanChen2006}) list the third moment of the
 \emph{full} Maxwell--Boltzmann distribution, which contains the cubic term
 $\rho\,u_\alpha u_\beta u_\gamma$. Treatments that report the moment actually
 realised by the standard second-order discrete equilibrium (e.g.\ the
-textbook account of \citealp{Kruger2017}) omit this term. The two statements
+textbook account of \citet{Kruger2017}) omit this term. The two statements
 are not in conflict: they describe different objects. The purpose of this
 note is to make that distinction completely explicit by deriving all four
 quantities --- the second- and third-order moments of the continuous
@@ -112,11 +113,47 @@ f^{\eq}(\boldsymbol{\xi})
 \end{equation}
 where $\boldsymbol{\xi}$ is the microscopic velocity, $\rho$ the density,
 $\mathbf{u}$ the macroscopic velocity and $\cs^{2}=RT$ the isothermal sound
-speed squared. Define the ensemble average
-$\langle\phi\rangle\equiv\int \phi\, f^{\eq}\dd^{D}\xi$ and the peculiar
-velocity $\mathbf{C}=\boldsymbol{\xi}-\mathbf{u}$, so that under $\mathbf{C}$
-the distribution \eqref{eq:maxwell} is a zero-mean isotropic Gaussian of
-variance $\cs^{2}$ per component.
+speed squared. Let $\mathbf{C}=\boldsymbol{\xi}-\mathbf{u}$ be the peculiar
+velocity. We use the density-weighted moments
+$\langle\phi\rangle\equiv\int_{\mathbb{R}^D}\phi\,f^{\eq}\dd^{D}\xi$.
+In the shifted coordinates, \eqref{eq:maxwell} factorises as
+$f^{\eq}(\mathbf{u}+\mathbf{C})=\rho\prod_{\mu=1}^{D}G(C_\mu)$,
+where the one-dimensional Gaussian kernel and its moments are
+\begin{equation}
+G(x)=\frac{1}{\sqrt{2\pi\cs^2}}
+          \exp\!\left(-\frac{x^2}{2\cs^2}\right),
+\qquad
+I_n=\int_{-\infty}^{\infty}x^nG(x)\dd x .
+\label{eq:gaussian-kernel}
+\end{equation}
+Here $x$ denotes one Cartesian component of $\mathbf{C}$. For the zeroth
+moment, set $z=x/(\sqrt{2}\,\cs)$. Every odd moment vanishes because its
+integrand is odd on $\mathbb{R}$. For the even moments, the identity
+$G'(x)=-xG(x)/\cs^2$ gives, upon integration by parts,
+\begin{equation}
+\begin{aligned}
+I_n
+  &= -\cs^2\int_{-\infty}^{\infty}x^{n-1}G'(x)\dd x\\
+  &= -\cs^2\bigl[x^{n-1}G(x)\bigr]_{-\infty}^{\infty}
+     +(n-1)\cs^2 I_{n-2}
+   = (n-1)\cs^2 I_{n-2}, \qquad n\ge 2 .
+\end{aligned}
+\label{eq:gaussian-recurrence}
+\end{equation}
+The boundary term vanishes because the Gaussian decays faster than any
+power of $|x|$. The first five integrals are therefore
+\begin{equation}
+\begin{aligned}
+I_0 &= \frac{1}{\sqrt{\pi}}\int_{-\infty}^{\infty}e^{-z^2}\dd z = 1,\\
+I_1 &= \int_{-\infty}^{\infty}x\,G(x)\dd x = 0,\\
+I_2 &= \int_{-\infty}^{\infty}x^2G(x)\dd x = \cs^2 I_0 = \cs^2,\\
+I_3 &= \int_{-\infty}^{\infty}x^3G(x)\dd x = 0,\\
+I_4 &= \int_{-\infty}^{\infty}x^4G(x)\dd x = 3\cs^2 I_2 = 3\cs^4.
+\end{aligned}
+\label{eq:gaussian-scalar-moments}
+\end{equation}
+Products of these one-dimensional integrals give the central moments of
+the Maxwellian.
 
 \begin{lemma}[Gaussian central moments]
 \label{lem:gauss}
@@ -138,15 +175,74 @@ vanish.
 \end{lemma}
 
 \begin{proof}
-The Gaussian factorises over components, so a multi-index central moment
-equals $\rho\prod_{\mu}I_{n_\mu}$, where $n_\mu$ is the number of repetitions
-of direction $\mu$ and $I_{n}=\int x^{n}(2\pi\cs^{2})^{-1/2}
-e^{-x^{2}/2\cs^{2}}\dd x$ with $I_0=1$, $I_1=0$, $I_2=\cs^{2}$, $I_3=0$,
-$I_4=3\cs^{4}$. Any factor with odd $n_\mu$ annihilates the product, giving
-the stated odd-order vanishing and \eqref{eq:gauss012}. For the fourth-order
-moment the surviving index patterns are the three pairings, each contributing
-$I_2 I_2=\cs^{4}$, which is the Isserlis/Wick result $\rho\cs^{4}\Deltafour$.
+Since the shift to $\mathbf{C}$ has unit Jacobian, a moment with $n_\mu$
+factors in direction $\mu$ is
+\[
+\left\langle\prod_{\mu=1}^{D} C_\mu^{n_\mu}\right\rangle
+=\rho\prod_{\mu=1}^{D}
+  \int_{-\infty}^{\infty} C_\mu^{n_\mu}G(C_\mu)\dd C_\mu
+=\rho\prod_{\mu=1}^{D} I_{n_\mu}.
+\]
+By \eqref{eq:gaussian-scalar-moments}, each unused direction contributes
+$I_0=1$. Thus $\langle 1\rangle=\rho$ and, for a fixed direction $a$,
+$\langle C_a\rangle=\rho I_1=0$ and $\langle C_a^2\rangle=\rho I_2=\rho\cs^2$.
+For distinct directions $a$ and $b$, $\langle C_a C_b\rangle=\rho I_1^2=0$.
+These cases give \eqref{eq:gauss012}. At any odd total order, at least one
+$n_\mu$ is odd, so the product vanishes.
+
+At fourth order the only nonzero cases are four factors in one direction,
+$\langle C_a^4\rangle=\rho I_4=3\rho\cs^4$, and two factors in each of two
+distinct directions, $\langle C_a^2 C_b^2\rangle=\rho I_2^2=\rho\cs^4$.
+All three Kronecker-delta pairings in $\Deltafour$ contribute in the first
+case and exactly one contributes in the second, yielding \eqref{eq:gauss34}.
 \end{proof}
+
+\subsubsection*{One-dimensional Hermite polynomials generated by the Gaussian}
+
+In one dimension, the equilibrium at mean velocity $u$ is $\rho G(\xi-u)$.
+To expand it in powers of $u$, take the Taylor series of the shifted
+Gaussian about $u=0$ at fixed microscopic velocity $\xi$. Dividing by
+$G(\xi)$ and writing the coefficients in the normalisation used for the
+LB equilibrium gives
+\begin{equation}
+\frac{G(\xi-u)}{G(\xi)}
+=\sum_{n=0}^{\infty}\frac{(-u)^n}{n!}\frac{G^{(n)}(\xi)}{G(\xi)}
+=\sum_{n=0}^{\infty}\frac{u^n}{n!\,\cs^{2n}}\,\mathcal{H}^{(n)}(\xi).
+\label{eq:hermite-shift-1d}
+\end{equation}
+Matching coefficients yields the Rodrigues formula for the monic Hermite
+polynomial of degree $n$ (leading coefficient one),
+\begin{equation}
+\mathcal{H}^{(n)}(x)
+=(-\cs^2)^n\frac{G^{(n)}(x)}{G(x)},
+\qquad
+G^{(n)}(x)\equiv\frac{\mathrm{d}^{n}G(x)}{\mathrm{d}x^{n}},
+\qquad n=0,1,\ldots .
+\label{eq:hermite-rodrigues-1d}
+\end{equation}
+Differentiating the product $G\mathcal{H}^{(n)}=(-\cs^2)^n G^{(n)}$
+and using $G'(x)/G(x)=-x/\cs^2$ gives the recurrence
+\begin{equation}
+\mathcal{H}^{(n+1)}(x)
+=-\frac{\cs^2}{G(x)}
+  \frac{\mathrm{d}}{\mathrm{d}x}\!\left[G(x)\mathcal{H}^{(n)}(x)\right]
+=x\mathcal{H}^{(n)}(x)-\cs^2\frac{\mathrm{d}\mathcal{H}^{(n)}(x)}{\mathrm{d}x}.
+\label{eq:hermite-recurrence-1d}
+\end{equation}
+Starting from $\mathcal{H}^{(0)}=1$, the first five polynomials are
+\begin{equation}
+\begin{aligned}
+\mathcal{H}^{(0)}(x)&=1, & \mathcal{H}^{(1)}(x)&=x,\\
+\mathcal{H}^{(2)}(x)&=x^2-\cs^2, &
+\mathcal{H}^{(3)}(x)&=x^3-3\cs^2 x,\\
+\mathcal{H}^{(4)}(x)&=x^4-6\cs^2 x^2+3\cs^4. & &
+\end{aligned}
+\label{eq:hermite-polynomials-1d}
+\end{equation}
+For a fixed direction $a$, evaluating $\mathcal{H}^{(2)}$ and
+$\mathcal{H}^{(3)}$ at $x=c_{ia}$ gives the diagonal tensor components
+$\mathcal{H}^{(2)}_{i,aa}$ and $\mathcal{H}^{(3)}_{i,aaa}$ in
+\eqref{eq:H2} and \eqref{eq:H3}, respectively (no sum over $a$).
 
 \subsection{Discrete framework}
 
@@ -565,7 +661,7 @@ both attainable with the third-order Hermite equilibrium. Only the fully
 diagonal components remain locked. Table~\ref{tab:summary} collects the three
 representative cases.
 
-\begin{table}[t]
+\begin{table}[pos=t]
 \centering
 \caption{Third-order equilibrium moment on D3Q27 ($\cs^{2}=1/3$, $3\cs^{2}=1$),
 per unit $\rho$, for the three index classes. The second-order column is
@@ -637,37 +733,11 @@ why standard LB recovers the Navier--Stokes stress at the intended order.
 
 \begin{thebibliography}{99}
 
-\bibitem[Bhatnagar et al.(1954)]{BGK1954}
-P.~L. Bhatnagar, E.~P. Gross, M.~Krook,
-A model for collision processes in gases. I. Small amplitude processes in
-charged and neutral one-component systems,
-Phys. Rev. 94 (1954) 511--525.
-\href{https://doi.org/10.1103/PhysRev.94.511}{doi:10.1103/PhysRev.94.511}.
-
-\bibitem[Chikatamarla and Karlin(2006)]{ChikatamarlaKarlin2006}
-S.~S. Chikatamarla, I.~V. Karlin,
-Entropy and Galilean invariance of lattice Boltzmann theories,
-Phys. Rev. Lett. 97 (19) (2006) 190601.
-\href{https://doi.org/10.1103/PhysRevLett.97.190601}{doi:10.1103/PhysRevLett.97.190601}.
-
-\bibitem[Chikatamarla and Karlin(2009)]{ChikatamarlaKarlin2009}
-S.~S. Chikatamarla, I.~V. Karlin,
-Lattices for the lattice Boltzmann method,
-Phys. Rev. E 79 (4) (2009) 046701.
-\href{https://doi.org/10.1103/PhysRevE.79.046701}{doi:10.1103/PhysRevE.79.046701}.
-
-\bibitem[Geier et al.(2015)]{Geier2015}
-M.~Geier, M.~Sch\"onherr, A.~Pasquali, M.~Krafczyk,
-The cumulant lattice Boltzmann equation in three dimensions: Theory and
-validation,
-Comput. Math. Appl. 70 (4) (2015) 507--547.
-\href{https://doi.org/10.1016/j.camwa.2015.05.001}{doi:10.1016/j.camwa.2015.05.001}.
-
-\bibitem[Grad(1949)]{Grad1949}
-H.~Grad,
-On the kinetic theory of rarefied gases,
-Commun. Pure Appl. Math. 2 (4) (1949) 331--407.
-\href{https://doi.org/10.1002/cpa.3160020403}{doi:10.1002/cpa.3160020403}.
+\bibitem[Qian et al.(1992)]{Qian1992}
+Y.-H. Qian, D.~d'Humi\`eres, P.~Lallemand,
+Lattice BGK models for Navier--Stokes equation,
+Europhys. Lett. 17 (6) (1992) 479--484.
+\href{https://doi.org/10.1209/0295-5075/17/6/001}{doi:10.1209/0295-5075/17/6/001}.
 
 \bibitem[He and Luo(1997)]{HeLuo1997}
 X.~He, L.-S. Luo,
@@ -682,6 +752,13 @@ The Lattice Boltzmann Method: Principles and Practice,
 Graduate Texts in Physics, Springer, Cham, 2017.
 \href{https://doi.org/10.1007/978-3-319-44649-3}{doi:10.1007/978-3-319-44649-3}.
 
+\bibitem[Shan et al.(2006)]{ShanYuanChen2006}
+X.~Shan, X.-F. Yuan, H.~Chen,
+Kinetic theory representation of hydrodynamics: a way beyond the
+Navier--Stokes equation,
+J. Fluid Mech. 550 (2006) 413--441.
+\href{https://doi.org/10.1017/S0022112005008153}{doi:10.1017/S0022112005008153}.
+
 \bibitem[Qian and Orszag(1993)]{QianOrszag1993}
 Y.-H. Qian, S.~A. Orszag,
 Lattice BGK models for the Navier--Stokes equation: Nonlinear deviation in
@@ -689,18 +766,37 @@ compressible regimes,
 Europhys. Lett. 21 (3) (1993) 255--259.
 \href{https://doi.org/10.1209/0295-5075/21/3/001}{doi:10.1209/0295-5075/21/3/001}.
 
-\bibitem[Qian et al.(1992)]{Qian1992}
-Y.-H. Qian, D.~d'Humi\`eres, P.~Lallemand,
-Lattice BGK models for Navier--Stokes equation,
-Europhys. Lett. 17 (6) (1992) 479--484.
-\href{https://doi.org/10.1209/0295-5075/17/6/001}{doi:10.1209/0295-5075/17/6/001}.
+\bibitem[Grad(1949)]{Grad1949}
+H.~Grad,
+On the kinetic theory of rarefied gases,
+Commun. Pure Appl. Math. 2 (4) (1949) 331--407.
+\href{https://doi.org/10.1002/cpa.3160020403}{doi:10.1002/cpa.3160020403}.
 
-\bibitem[Shan et al.(2006)]{ShanYuanChen2006}
-X.~Shan, X.-F. Yuan, H.~Chen,
-Kinetic theory representation of hydrodynamics: a way beyond the
-Navier--Stokes equation,
-J. Fluid Mech. 550 (2006) 413--441.
-\href{https://doi.org/10.1017/S0022112005008153}{doi:10.1017/S0022112005008153}.
+\bibitem[Chikatamarla and Karlin(2006)]{ChikatamarlaKarlin2006}
+S.~S. Chikatamarla, I.~V. Karlin,
+Entropy and Galilean invariance of lattice Boltzmann theories,
+Phys. Rev. Lett. 97 (19) (2006) 190601.
+\href{https://doi.org/10.1103/PhysRevLett.97.190601}{doi:10.1103/PhysRevLett.97.190601}.
+
+\bibitem[Chikatamarla and Karlin(2009)]{ChikatamarlaKarlin2009}
+S.~S. Chikatamarla, I.~V. Karlin,
+Lattices for the lattice Boltzmann method,
+Phys. Rev. E 79 (4) (2009) 046701.
+\href{https://doi.org/10.1103/PhysRevE.79.046701}{doi:10.1103/PhysRevE.\allowbreak 79.046701}.
+
+\bibitem[Geier et al.(2015)]{Geier2015}
+M.~Geier, M.~Sch\"onherr, A.~Pasquali, M.~Krafczyk,
+The cumulant lattice Boltzmann equation in three dimensions: Theory and
+validation,
+Comput. Math. Appl. 70 (4) (2015) 507--547.
+\href{https://doi.org/10.1016/j.camwa.2015.05.001}{doi:10.1016/j.camwa.2015.05.001}.
+
+\bibitem[Bhatnagar et al.(1954)]{BGK1954}
+P.~L. Bhatnagar, E.~P. Gross, M.~Krook,
+A model for collision processes in gases. I. Small amplitude processes in
+charged and neutral one-component systems,
+Phys. Rev. 94 (1954) 511--525.
+\href{https://doi.org/10.1103/PhysRev.94.511}{doi:10.1103/PhysRev.94.511}.
 
 \end{thebibliography}
 

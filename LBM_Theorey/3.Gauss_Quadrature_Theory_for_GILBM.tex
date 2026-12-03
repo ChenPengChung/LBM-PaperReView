@@ -6,43 +6,22 @@
 %  Date   : 27 June 2026
 %  Version: 1.0
 %
-%  Compile with:  pdflatex -> bibtex -> pdflatex x 2
-%  (no external .bib needed; uses thebibliography environment)
+%  Compile with latexmk -pdf. References are included in this file.
 %==============================================================================
-\documentclass[11pt,a4paper]{article}
-
-%---------- Page geometry ----------
-\usepackage[margin=1in]{geometry}
-
-%---------- Encoding & fonts ----------
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{lmodern}
-
-%---------- Math packages ----------
-\usepackage{amsmath,amssymb,amsthm,amsfonts}
+\makeatletter
+\def\input@path{{JCP/els-cas-templates/}}
+\makeatother
+\documentclass[a4paper,fleqn]{cas-sc}
+\usepackage{jcp-manuscript}
+\usepackage{amsthm}
 \usepackage{mathtools}
 \usepackage{bm}
-
-%---------- Tables & graphics ----------
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{graphicx}
-\usepackage{multirow}
-
-%---------- Colour ----------
-\usepackage[dvipsnames]{xcolor}
-
-%---------- Hyperref (load last among most) ----------
-\usepackage[
-  colorlinks=true,
-  linkcolor=blue!60!black,
-  citecolor=blue!60!black,
-  urlcolor=blue!70!black,
+\usepackage{float}
+\graphicspath{{JCP/els-cas-templates/}}
+\hypersetup{
   pdftitle={A Rigorous Foundation of Gauss--Hermite and Gauss--Legendre Quadrature
-            with Applications to the Generalized Interpolation Lattice Boltzmann Method},
-  pdfauthor={P.-C.}
-]{hyperref}
+            with Applications to the Generalized Interpolation Lattice Boltzmann Method}
+}
 
 %---------- Theorem environments ----------
 \newtheorem{theorem}{Theorem}[section]
@@ -73,23 +52,17 @@
 \DeclareMathOperator{\diag}{diag}
 \DeclareMathOperator{\sgn}{sgn}
 
-%---------- Section heading shaping ----------
-\usepackage{titlesec}
-\titleformat{\section}{\large\bfseries}{\thesection.}{0.6em}{}
-\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
-
-%==============================================================================
-\title{\Large\bfseries
-A Rigorous Foundation of Gauss--Hermite and Gauss--Legendre Quadrature
-with Applications to the Generalized Interpolation Lattice Boltzmann Method}
-
-\author{P.-C.\thanks{Correspondence: \texttt{s8313697@gmail.com}}}
-\date{27 June 2026}
-
 %==============================================================================
 \begin{document}
-
-\maketitle
+\shorttitle{Gauss--Hermite and Gauss--Legendre quadrature for GILBM}
+\shortauthors{P.-C.}
+\title[mode=title]{A Rigorous Foundation of Gauss--Hermite and Gauss--Legendre Quadrature
+with Applications to the Generalized Interpolation Lattice Boltzmann Method}
+\author{P.-C.}
+\cormark[1]
+\ead{s8313697@gmail.com}
+\cortext[1]{Corresponding author.}
+\nonumnote{Manuscript dated 27 June 2026.}
 
 \begin{abstract}
 \noindent
@@ -122,15 +95,18 @@ completeness-interval theorem, that the two quadrature schemes are
 weight measure. The framework provides a rigorous foundation for the design of
 discrete velocity sets, interpolation stencils, and a~priori error estimates in
 higher-order GILBM solvers.
-
-\medskip
-\noindent\textbf{Keywords:} Gauss--Hermite quadrature; Gauss--Legendre
-quadrature; orthogonal polynomials; weighted $L^2$ spaces; lattice Boltzmann
-method; generalized interpolation; Maxwell--Boltzmann distribution.
-
-\medskip
-\noindent\textbf{MSC 2020:} 65D32, 33C45, 76P05, 76M28.
 \end{abstract}
+
+\begin{keywords}
+Gauss--Hermite quadrature \sep Gauss--Legendre quadrature
+\sep orthogonal polynomials \sep weighted $L^2$ spaces
+\sep lattice Boltzmann method \sep generalized interpolation
+\sep Maxwell--Boltzmann distribution
+\MSC[2020]{65D32, 33C45, 76P05, 76M28}
+\end{keywords}
+
+\maketitle
+\hypersetup{pdfauthor={P.-C.}}
 
 %==============================================================================
 \section{Introduction}\label{sec:intro}
@@ -174,7 +150,7 @@ The present paper has three objectives:
 %==============================================================================
 \section{Mathematical Preliminaries}\label{sec:prelim}
 
-\subsection{Weighted $L^2$ spaces}
+\subsection{Weighted \texorpdfstring{$L^2$}{L²} spaces}
 
 Let $I\subseteq\R$ be an open interval (possibly unbounded) and
 $w\colon I\to\R_{\ge 0}$ a measurable weight function satisfying
@@ -208,7 +184,7 @@ $\deg\phi_n=n$ and
 The four classical families relevant here are summarized in
 Table~\ref{tab:classical}.
 
-\begin{table}[ht]
+\begin{table}[pos=htbp]
 \centering
 \caption{Classical orthogonal polynomial families.}
 \label{tab:classical}
@@ -622,13 +598,15 @@ which yields $P_{n+1}(\xi_i)=-\tfrac{n}{n+1}P_{n-1}(\xi_i)
                             =-\tfrac{1}{n+1}(1-\xi_i^2)P_n'(\xi_i)$,
 we obtain
 \[
-  w_i^{\GL} \;=\;
+  \begin{aligned}
+  w_i^{\GL} &=
   -\frac{h_n}{k_{n+1}\,P_n'(\xi_i)\,P_{n+1}(\xi_i)}
-  \;=\;
+  \\ &=
   -\frac{2/(2n+1)}{[(2n+1)/(n+1)]\,P_n'(\xi_i)\cdot
                    [-(1-\xi_i^2)P_n'(\xi_i)/(n+1)]}
-  \;=\;
+  \\ &=
   \frac{2(n+1)^2}{(2n+1)^2(1-\xi_i^2)[P_n'(\xi_i)]^2}.
+  \end{aligned}
 \]
 The standard simplification (using the identity
 $P_n'(\xi_i)=\dfrac{n}{1-\xi_i^2}P_{n-1}(\xi_i)$ together with a normalisation
@@ -637,7 +615,7 @@ absorbing the prefactor) gives \eqref{eq:GL-weights}; see
 
 \subsection{Tabulated values}
 
-\begin{table}[ht]
+\begin{table}[pos=H]
 \centering
 \caption{Gauss--Legendre nodes and weights on $[-1,1]$ (from
 \cite[Table~25.4]{AbramowitzStegun1972}).}
@@ -762,7 +740,7 @@ $\sum_i w_i^{\GL}\,(\xi_i^{\GL})^2 = 2/3$.
 
 \subsection{Tabulated values}
 
-\begin{table}[ht]
+\begin{table}[pos=H]
 \centering
 \caption{Gauss--Hermite nodes and weights (probabilist convention).}
 \label{tab:GH-table}
@@ -813,7 +791,7 @@ degree-$2n-1$ exactness in each coordinate direction.
 For every Gauss-$X$ quadrature, three distinct roles must be separated; see
 Table~\ref{tab:three-roles}.
 
-\begin{table}[ht]
+\begin{table}[pos=htbp]
 \centering
 \caption{Three structural roles in Gauss-$X$ quadrature.}
 \label{tab:three-roles}
@@ -828,7 +806,7 @@ Annihilation mechanism   & enables $2n-1$ exactness      & $\ipw{\phi_n}{q}=0$, 
 \end{tabular}
 \end{table}
 
-\subsection{Completeness interval $=$ quadrature range}
+\subsection{Completeness interval \texorpdfstring{$=$}{=} quadrature range}
 
 \begin{theorem}[Completeness--quadrature lock]\label{thm:lock}
 For Gauss-$X$ quadrature derived from the family $\{\phi_n\}$ orthogonal on
@@ -844,7 +822,7 @@ mutually locked to $I$.
 
 \subsection{Selection rule}
 
-\begin{table}[ht]
+\begin{table}[pos=H]
 \centering
 \caption{Selection rule for Gauss-$X$ quadrature based on the physical setting.}
 \label{tab:selection}
@@ -953,7 +931,7 @@ interpolation stencil for unit-weight integrals on the local cell.
 
 \subsection{Non-interchangeability}
 
-\begin{table}[ht]
+\begin{table}[pos=H]
 \centering
 \caption{Non-interchangeable assignment of quadrature schemes in GILBM.}
 \label{tab:non-interch}
@@ -1034,37 +1012,20 @@ variants, providing a unified perspective for non-standard weighted LBM models
 %==============================================================================
 \begin{thebibliography}{99}\small
 
-\bibitem{AbramowitzStegun1972}
-M.~Abramowitz and I.~A.~Stegun,
-\emph{Handbook of Mathematical Functions with Formulas, Graphs, and
-Mathematical Tables},
-NBS Applied Mathematics Series~55, Washington, D.C., 1972.
+\bibitem{Szego1975}
+G.~Szegő,
+\emph{Orthogonal Polynomials}, 4th ed.,
+AMS Colloquium Publications, vol.~23. AMS, Providence, RI, 1975.
 
-\bibitem{Atkinson1989}
-K.~E.~Atkinson,
-\emph{An Introduction to Numerical Analysis}, 2nd ed.,
-John Wiley \& Sons, 1989.
-
-\bibitem{ChenDoolen1998}
-S.~Chen and G.~D.~Doolen,
-``Lattice Boltzmann method for fluid flows,''
-\emph{Annu.\ Rev.\ Fluid Mech.}, vol.~30, pp.~329--364, 1998.
+\bibitem{Stroud1971}
+A.~H.~Stroud,
+\emph{Approximate Calculation of Multiple Integrals},
+Prentice-Hall, Englewood Cliffs, NJ, 1971.
 
 \bibitem{DavisRabinowitz1984}
 P.~J.~Davis and P.~Rabinowitz,
 \emph{Methods of Numerical Integration}, 2nd ed.,
 Academic Press, Orlando, FL, 1984.
-
-\bibitem{Frapolli2014}
-N.~Frapolli, S.~S.~Chikatamarla, and I.~V.~Karlin,
-``Multispeed entropic lattice Boltzmann model for thermal flows,''
-\emph{Phys.\ Rev.\ E}, vol.~90, 043306, 2014.
-
-\bibitem{Gauss1814}
-C.~F.~Gauss,
-``Methodus nova integralium valores per approximationem inveniendi,''
-\emph{Comment.\ Soc.\ Reg.\ Sci.\ Gottingensis Recent.}, vol.~3, pp.~39--76,
-1814. (Reprinted in \emph{Werke}, vol.~3, pp.~163--196.)
 
 \bibitem{HeLuo1997a}
 X.~He and L.-S.~Luo,
@@ -1076,44 +1037,6 @@ X.~He and L.-S.~Luo,
 ``Theory of the lattice Boltzmann method: From the Boltzmann equation to the
 lattice Boltzmann equation,''
 \emph{Phys.\ Rev.\ E}, vol.~56, no.~6, pp.~6811--6817, 1997.
-
-\bibitem{HeLuoDembo1996}
-X.~He, L.-S.~Luo, and M.~Dembo,
-``Some progress in lattice Boltzmann method.~Part~I.~Nonuniform mesh grids,''
-\emph{J.\ Comput.\ Phys.}, vol.~129, pp.~357--363, 1996.
-
-\bibitem{HesthavenWarburton2008}
-J.~S.~Hesthaven and T.~Warburton,
-\emph{Nodal Discontinuous Galerkin Methods: Algorithms, Analysis, and
-Applications},
-Springer Texts in Applied Mathematics, vol.~54, 2008.
-
-\bibitem{Kruger2017}
-T.~Krüger, H.~Kusumaatmaja, A.~Kuzmin, O.~Shardt, G.~Silva, and
-E.~M.~Viggen,
-\emph{The Lattice Boltzmann Method: Principles and Practice},
-Springer International Publishing, 2017.
-
-\bibitem{Krylov1962}
-V.~I.~Krylov,
-\emph{Approximate Calculation of Integrals},
-Macmillan, New York, 1962.
-
-\bibitem{Philippi2006}
-P.~C.~Philippi, L.~A.~Hegele~Jr., L.~O.~E.~Dos Santos, and R.~Surmas,
-``From the continuous to the lattice Boltzmann equation:
-The discretization problem and thermal models,''
-\emph{Phys.\ Rev.\ E}, vol.~73, 056702, 2006.
-
-\bibitem{Qian1992}
-Y.~H.~Qian, D.~d'Humières, and P.~Lallemand,
-``Lattice BGK models for Navier--Stokes equation,''
-\emph{Europhys.\ Lett.}, vol.~17, no.~6, pp.~479--484, 1992.
-
-\bibitem{Quarteroni2007}
-A.~Quarteroni, R.~Sacco, and F.~Saleri,
-\emph{Numerical Mathematics}, 2nd ed.,
-Springer Texts in Applied Mathematics, vol.~37, 2007.
 
 \bibitem{ShanHe1998}
 X.~Shan and X.~He,
@@ -1127,30 +1050,85 @@ X.~Shan, X.-F.~Yuan, and H.~Chen,
 Navier--Stokes equation,''
 \emph{J.~Fluid Mech.}, vol.~550, pp.~413--441, 2006.
 
-\bibitem{Stroud1971}
-A.~H.~Stroud,
-\emph{Approximate Calculation of Multiple Integrals},
-Prentice-Hall, Englewood Cliffs, NJ, 1971.
+\bibitem{Philippi2006}
+P.~C.~Philippi, L.~A.~Hegele~Jr., L.~O.~E.~Dos Santos, and R.~Surmas,
+``From the continuous to the lattice Boltzmann equation:
+The discretization problem and thermal models,''
+\emph{Phys.\ Rev.\ E}, vol.~73, 056702, 2006.
 
-\bibitem{StroudSecrest1966}
-A.~H.~Stroud and D.~Secrest,
-\emph{Gaussian Quadrature Formulas},
-Prentice-Hall, Englewood Cliffs, NJ, 1966.
+\bibitem{HeLuoDembo1996}
+X.~He, L.-S.~Luo, and M.~Dembo,
+``Some progress in lattice Boltzmann method.~Part~I.~Nonuniform mesh grids,''
+\emph{J.\ Comput.\ Phys.}, vol.~129, pp.~357--363, 1996.
+
+\bibitem{Kruger2017}
+T.~Krüger, H.~Kusumaatmaja, A.~Kuzmin, O.~Shardt, G.~Silva, and
+E.~M.~Viggen,
+\emph{The Lattice Boltzmann Method: Principles and Practice},
+Springer International Publishing, 2017.
 
 \bibitem{Succi2018}
 S.~Succi,
 \emph{The Lattice Boltzmann Equation: For Complex States of Flowing Matter},
 Oxford University Press, 2018.
 
-\bibitem{Szego1975}
-G.~Szegő,
-\emph{Orthogonal Polynomials}, 4th ed.,
-AMS Colloquium Publications, vol.~23. AMS, Providence, RI, 1975.
-
 \bibitem{WhittakerWatson1927}
 E.~T.~Whittaker and G.~N.~Watson,
 \emph{A Course of Modern Analysis}, 4th ed.,
 Cambridge University Press, 1927.
+
+\bibitem{Gauss1814}
+C.~F.~Gauss,
+``Methodus nova integralium valores per approximationem inveniendi,''
+\emph{Comment.\ Soc.\ Reg.\ Sci.\ Gottingensis Recent.}, vol.~3, pp.~39--76,
+1814. (Reprinted in \emph{Werke}, vol.~3, pp.~163--196.)
+
+\bibitem{AbramowitzStegun1972}
+M.~Abramowitz and I.~A.~Stegun,
+\emph{Handbook of Mathematical Functions with Formulas, Graphs, and
+Mathematical Tables},
+NBS Applied Mathematics Series~55, Washington, D.C., 1972.
+
+\bibitem{StroudSecrest1966}
+A.~H.~Stroud and D.~Secrest,
+\emph{Gaussian Quadrature Formulas},
+Prentice-Hall, Englewood Cliffs, NJ, 1966.
+
+\bibitem{Qian1992}
+Y.~H.~Qian, D.~d'Humières, and P.~Lallemand,
+``Lattice BGK models for Navier--Stokes equation,''
+\emph{Europhys.\ Lett.}, vol.~17, no.~6, pp.~479--484, 1992.
+
+\bibitem{Frapolli2014}
+N.~Frapolli, S.~S.~Chikatamarla, and I.~V.~Karlin,
+``Multispeed entropic lattice Boltzmann model for thermal flows,''
+\emph{Phys.\ Rev.\ E}, vol.~90, 043306, 2014.
+
+\bibitem{HesthavenWarburton2008}
+J.~S.~Hesthaven and T.~Warburton,
+\emph{Nodal Discontinuous Galerkin Methods: Algorithms, Analysis, and
+Applications},
+Springer Texts in Applied Mathematics, vol.~54, 2008.
+
+\bibitem{Atkinson1989}
+K.~E.~Atkinson,
+\emph{An Introduction to Numerical Analysis}, 2nd ed.,
+John Wiley \& Sons, 1989.
+
+\bibitem{ChenDoolen1998}
+S.~Chen and G.~D.~Doolen,
+``Lattice Boltzmann method for fluid flows,''
+\emph{Annu.\ Rev.\ Fluid Mech.}, vol.~30, pp.~329--364, 1998.
+
+\bibitem{Krylov1962}
+V.~I.~Krylov,
+\emph{Approximate Calculation of Integrals},
+Macmillan, New York, 1962.
+
+\bibitem{Quarteroni2007}
+A.~Quarteroni, R.~Sacco, and F.~Saleri,
+\emph{Numerical Mathematics}, 2nd ed.,
+Springer Texts in Applied Mathematics, vol.~37, 2007.
 
 \end{thebibliography}
 
