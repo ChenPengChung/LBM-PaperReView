@@ -1,0 +1,123 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.65cm,top=1.55cm,bottom=1.55cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\titleformat{\section}{\bfseries\normalsize}{\thesection.}{0.45em}{}
+\titleformat{\subsection}{\bfseries\small}{\thesubsection}{0.45em}{}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize Preprint submitted to Elsevier}
+\fancyfoot[R]{\footnotesize Page \thepage\ of 2}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\R}{\mathbb{R}}
+\begin{document}
+\begin{center}
+{\Large\bfseries Polynomial reproduction and field regularity in departure-point interpolation on nonuniform grids}\\[4pt]
+{\small A concise theoretical formulation for interpolation-based lattice Boltzmann reconstruction}\\[5pt]
+{\normalsize Manuscript draft}\\
+\end{center}
+\vspace{-3pt}
+\noindent\textbf{Abstract.} The accuracy of interpolation at an off-grid departure point is governed by two distinct ingredients: reproduction of physical-coordinate polynomials by the interpolation weights and regularity of the interpolated field. We formulate a general interpolation operator using a reference-node Taylor expansion, with notation chosen to separate the derivative vector, geometric monomial row, and weighted remainder. The resulting error identity isolates the zeroth- and higher-order moment defects from the remainder contribution. An integral representation of the remainder then gives accuracy estimates under limited smoothness without requiring the highest derivative to exist at every point. A three-node example demonstrates third-order reconstruction even though the third derivative is undefined at the reference node. The formulation provides a common basis for analysing interpolation-based lattice Boltzmann methods on nonuniform and curvilinear grids.\par\vspace{2pt}
+\noindent\textbf{Keywords:} Lattice Boltzmann method; interpolation; polynomial reproduction; Taylor remainder; nonuniform grids; field regularity
+
+\section{General interpolation formulation}
+On a nonuniform grid, streaming in an interpolation-based lattice Boltzmann method generally requires the post-collision field to be reconstructed at an off-grid departure point [1,2]. The interpolation weights must therefore be assessed in physical coordinates, rather than solely by the degree of the polynomial basis in computational coordinates. We establish a general formulation that makes this distinction explicit.
+
+Consider a scalar field $f$ in one physical dimension. Let $x_i$ be a reference node, $x_d$ the departure point, and $x_j$ the donor nodes in an $n$-node stencil. The index $j$ includes the reference node $i$. Define $x_{ji}=x_j-x_i$ and $x_{di}=x_d-x_i$. The linear interpolation operator is
+\begin{equation}
+f_d=\sum_j w_{ji}^{d}f_j,
+\label{eq:interp}
+\end{equation}
+where $w_{ji}^{d}$ denotes the weight associated with donor $j$ and target $d$. For an integer $m\geq1$, introduce the derivative column and the geometric monomial row
+\begin{equation}
+Df_i^m=\begin{bmatrix} \partial_x f_i & \partial_x^2 f_i & \cdots & \partial_x^m f_i \end{bmatrix}^{T},\qquad
+X_{ji}^m=\begin{bmatrix}x_{ji}&\dfrac{x_{ji}^2}{2!}&\cdots&\dfrac{x_{ji}^m}{m!}\end{bmatrix}.
+\label{eq:basis}
+\end{equation}
+Thus $X_{ji}^mDf_i^m$ is a scalar. If $f^{(m)}$ is absolutely continuous on the interval joining $x_i$ and $x_j$, Taylor's formula gives
+\begin{equation}
+f_j=f_i+X_{ji}^mDf_i^m+R_{ji}^{(m+1)},\qquad
+R_{ji}^{(m+1)}=\frac{1}{m!}\int_{x_i}^{x_j}f^{(m+1)}(t)(x_j-t)^m\,\dd t.
+\label{eq:remainder}
+\end{equation}
+Substitution into Eq.~\eqref{eq:interp} yields the general interpolation form
+\begin{equation}
+\boxed{f_d=\sum_jw_{ji}^{d}X_{ji}^mDf_i^m+\left(\sum_jw_{ji}^{d}\right)f_i+\sum_jw_{ji}^{d}R_{ji}^{(m+1)}.}
+\label{eq:general}
+\end{equation}
+Equation~\eqref{eq:general} is an identity under the stated Taylor-remainder assumption; no moment condition has yet been imposed.
+
+Expanding the exact departure value about the same reference node and subtracting it from Eq.~\eqref{eq:general} gives
+\begin{align}
+f_d-f(x_d)={}&\left(\sum_jw_{ji}^{d}-1\right)f_i \nonumber\\
+&+\left(\sum_jw_{ji}^{d}X_{ji}^m-X_{di}^m\right)Df_i^m \nonumber\\
+&+\sum_jw_{ji}^{d}R_{ji}^{(m+1)}-R_{di}^{(m+1)}.
+\label{eq:error}
+\end{align}
+This decomposition separates the constant-reproduction defect, the higher-order polynomial-reproduction defect, and the weighted remainder contribution.
+
+\section{Moment conditions and reconstruction accuracy}
+Exact reproduction of every polynomial of degree at most $m$ is equivalent to
+\begin{equation}
+\boxed{\sum_jw_{ji}^{d}=1,\qquad
+\sum_jw_{ji}^{d}x_{ji}^{k}=x_{di}^{k},\quad k=1,\ldots,m.}
+\label{eq:moments}
+\end{equation}
+The first identity is the zeroth-order moment condition; the remaining identities are the first- through $m$th-order moment conditions. Under Eq.~\eqref{eq:moments}, the first two terms in Eq.~\eqref{eq:error} vanish, leaving
+\begin{equation}
+\boxed{f_d-f(x_d)=\sum_jw_{ji}^{d}R_{ji}^{(m+1)}-R_{di}^{(m+1)}.}
+\label{eq:error_reduced}
+\end{equation}
+Consequently, polynomial reproduction alone does not determine the accuracy order: the regularity of $f$ and the stability of the weights also matter.
+
+A useful estimate can be obtained without assuming that $f^{(m+1)}$ exists. Let $f\in C^m$ on a fixed interval containing the stencil and departure point, and define the modulus of continuity
+\begin{equation}
+\omega_m(r)=\sup_{|x-y|\leq r}|f^{(m)}(x)-f^{(m)}(y)|.
+\end{equation}
+Let $h_s=\max_j|x_j-x_d|$ and suppose that $\sum_j|w_{ji}^{d}|\leq\Lambda$ uniformly under refinement. Since Eq.~\eqref{eq:moments} also reproduces the shifted monomials $(x-x_d)^k$, expansion about $x_d$ through degree $m-1$ and subtraction of the constant part of the integral remainder give
+\begin{equation}
+\boxed{|f_d-f(x_d)|\leq\frac{\Lambda}{m!}h_s^m\omega_m(h_s).}
+\label{eq:bound}
+\end{equation}
+Continuity of $f^{(m)}$ implies an $o(h_s^m)$ error. If $f^{(m)}$ is Hölder continuous with exponent $0<\alpha\leq1$, then Eq.~\eqref{eq:bound} gives $O(h_s^{m+\alpha})$. In particular, a Lipschitz continuous $m$th derivative is sufficient for $O(h_s^{m+1})$ accuracy, even if the $(m+1)$th derivative does not exist at isolated points. The bound is a sufficient estimate; the exact necessary-and-sufficient condition for a particular interpolation operator remains that its weighted remainder in Eq.~\eqref{eq:error_reduced} be $O(h_s^{m+1})$.
+
+\section{A quadratic example and implications for IBLBM}
+Consider the three donor nodes $x_j\in\{-h,0,h\}$, the reference node $x_i=0$, and the departure point $x_d=h/2$. Quadratic reproduction gives
+\begin{equation}
+(w_{-1,i}^{d},w_{0,i}^{d},w_{1,i}^{d})=\left(-\frac18,\frac34,\frac38\right),
+\end{equation}
+which satisfies all conditions in Eq.~\eqref{eq:moments} for $m=2$. Choose
+\begin{equation}
+f(x)=\frac{|x|^3}{6},\qquad f'''(x)=\operatorname{sgn}(x)\quad(x\ne0).
+\end{equation}
+The third derivative is undefined at the reference node $x_i=0$, whereas $f''(x)=|x|$ is Lipschitz continuous. Direct evaluation gives
+\begin{equation}
+f_d=\frac{h^3}{24},\qquad f(x_d)=\frac{h^3}{48},\qquad
+\boxed{f_d-f(x_d)=\frac{h^3}{48}.}
+\end{equation}
+Thus the reconstruction is third-order accurate despite the nonexistence of $f'''$ at one point. More generally, for $f(x)=|x|^{2+\alpha}$, $0<\alpha\leq1$, the same stencil gives an error proportional to $h^{2+\alpha}$, illustrating how the regularity of the second derivative controls the rate.
+
+For an isoparametric reconstruction on a curvilinear grid, the same weights are applied to the physical coordinates and to the field. Partition of unity gives the zeroth-order condition, while the inverse-mapping equation enforces the first physical-coordinate moment when solved exactly. In multiple dimensions, the first physical moment can be written as $\sum_{a,b}w_{ab}(\bm{x}_{ab}-\bm{x}_d)=\bm{0}$, which ensures exact reproduction of affine physical fields. Higher physical moments can be examined through the corresponding tensor-product extension of $X_{ji}^m$. This formulation therefore provides a direct way to distinguish interpolation-basis reproduction in computational coordinates from reproduction in physical coordinates, which is central to accuracy analysis for IBLBM on nonuniform and curvilinear grids.
+
+\section*{References}
+\begin{enumerate}[leftmargin=1.5em,label={[\arabic*]},itemsep=1pt,topsep=1pt]
+\item X. He, L.-S. Luo, M. Dembo, Some progress in lattice Boltzmann method. Part I. Nonuniform mesh grids, \emph{J. Comput. Phys.} 129 (1996) 357--363. https://doi.org/10.1006/jcph.1996.0255.
+\item K. Qu, C. Shu, Y.T. Chew, An isoparametric transformation-based interpolation-supplemented lattice Boltzmann method and its application, \emph{Mod. Phys. Lett. B} 24 (2010) 1315--1318. https://doi.org/10.1142/S0217984910023517.
+\end{enumerate}
+\end{document}
