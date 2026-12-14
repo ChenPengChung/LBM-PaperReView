@@ -1,0 +1,412 @@
+% Manuscript appendix. Include after \appendix and add spanwise_spectrum.bib
+% to the manuscript bibliography. All equation numbers follow the parent file.
+\newcommand{\spanwiseSignalsPage}[2]{\href{https://www.cedric-richard.fr/assets/files/Signals_and_Systems_2nd_Edition_by_Oppen.pdf\#page=#1}{#2}}
+\newcommand{\spanwisePopePage}[2]{\href{https://elmoukrie.com/wp-content/uploads/2022/04/pope-s.b.-turbulent-flows-cambridge-university-press-2000.pdf\#page=#1}{#2}}
+\section{Normalization of the one-dimensional spanwise velocity spectrum}
+\label{app:spanwise-spectrum}
+
+At a fixed streamwise and vertical position \((x,y)\) in the periodic-hill
+channel, we use the spanwise spectrum to resolve the streamwise normal
+stress \(\overline{u'u'}\) by length scale. Here \(u'=u-U\), where
+\(U(x,y)=\langle u\rangle_{z,t}\) is the mean over the homogeneous span
+and the sampling interval. We write \(\langle\cdot\rangle_t\) for time
+averaging, \(\langle\cdot\rangle_z\) for averaging over one spanwise
+period, and use \(\overline{u'u'}=\langle u'^2\rangle_{z,t}\) below.
+The solver exports the one-sided spectrum \(E_{uu}\) on the nonnegative
+wavenumbers.
+
+\subsection{Fourier coefficients and signal energy}
+We use the complex Fourier coefficient \(c_n\) to connect two forms
+of Parseval's identity. For a finite-energy signal, integrating
+\(|X(\omega)|^2\) against \(\mathrm{d}\omega/(2\pi)\) gives its total
+energy \citep[\spanwiseSignalsPage{343}{p.~312, Eq.~(4.43)}]{oppenheim1997signals}.
+For the streamwise velocity fluctuation, integrating Pope's one-sided
+\(E_{uu}(\kappa)\) over nonnegative spanwise wavenumbers gives the
+component variance \(\overline{u'u'}\)
+\citep[\spanwisePopePage{260}{p.~225, Eqs.~(6.206)--(6.209)}]{pope2000turbulent}.
+The periodic Fourier series below fixes the normalization needed to
+recover this variance from the measured modal powers.
+
+Consider a signal \(x(t)\) of period \(T\). We write its complex Fourier
+series with the factor \(\Delta\omega/(2\pi)=1/T\) in the analysis formula,
+\begin{equation}
+  c_n=\frac{\Delta\omega}{2\pi}\int_{-T/2}^{T/2} x(t)\,\mathrm{e}^{-\mathrm{i}\omega_n t}\,\mathrm{d}t,
+  \qquad
+  x(t)=\sum_{n\in\mathbb Z} c_n\,\mathrm{e}^{\mathrm{i}\omega_n t},
+  \qquad \omega_n=n\Delta\omega,\quad \Delta\omega=\frac{2\pi}{T}.
+  \label{eq:spanwise-fs}
+\end{equation}
+Any interval of one period gives the same coefficient.
+Multiplying the series by its complex conjugate and integrating over one
+period eliminates the cross terms, since
+\(T^{-1}\int_{-T/2}^{T/2} \mathrm{e}^{\mathrm{i}(\omega_n-\omega_m)t}\,\mathrm{d}t
+=\delta_{nm}\). Parseval's identity for the complex series therefore gives
+\begin{equation}
+  \frac{1}{T}\int_{-T/2}^{T/2} |x(t)|^2\,\mathrm{d}t
+  =\sum_{n\in\mathbb Z}|c_n|^2
+  =\sum_{n\in\mathbb Z}\frac{|c_n|^2}{\Delta\omega}\,\Delta\omega .
+  \label{eq:spanwise-fs-parseval}
+\end{equation}
+Thus \(|c_n|^2\) is the contribution of one signed mode to the mean
+square, and \(c_n\) is the Fourier series coefficient of Oppenheim et al.
+\citep[\spanwiseSignalsPage{236}{p.~205, Eqs.~(3.67)--(3.68)}]{oppenheim1997signals}.
+Dividing that contribution by \(\Delta\omega\) gives its density
+per unit angular frequency.
+
+For a finite-energy signal on the real line, the corresponding transform
+pair is
+\begin{equation}
+  X(\omega)=\int_{-\infty}^{\infty}x(t)\,\mathrm{e}^{-\mathrm{i}\omega t}\,\mathrm{d}t,
+  \qquad
+  x(t)=\frac{1}{2\pi}\int_{-\infty}^{\infty}X(\omega)\,
+              \mathrm{e}^{\mathrm{i}\omega t}\,\mathrm{d}\omega .
+  \label{eq:spanwise-ft}
+\end{equation}
+Inserting the conjugate of the synthesis formula into
+\(\int x(t)x^*(t)\,\mathrm{d}t\) recovers \(X(\omega)\) in the inner
+integral and gives the transform
+form of Parseval's identity,
+\begin{equation}
+  \int_{-\infty}^{\infty}|x(t)|^2\,\mathrm{d}t
+     =\frac{1}{2\pi}\int_{-\infty}^{\infty}
+             X^*(\omega)X(\omega)\,\mathrm{d}\omega .
+  \label{eq:spanwise-ft-parseval}
+\end{equation}
+In the signals-and-systems convention, \(|X(\omega)|^2\) is the
+energy-density spectrum under the measure \(\mathrm{d}\omega/(2\pi)\)
+\citep[\spanwiseSignalsPage{343}{p.~312, Eq.~(4.43)}]{oppenheim1997signals}. For a record restricted to
+one period, \(-T/2\leq t<T/2\), its transform \(X_T\) satisfies
+\(c_n=(\Delta\omega/2\pi)\,X_T(\omega_n)\). Dividing Eq.~\eqref{eq:spanwise-ft-parseval} for
+this record by \(T\) gives the two-sided mean-square density
+\(|X_T(\omega)|^2/(2\pi T)\) under \(\mathrm{d}\omega\). At
+\(\omega_n\) this equals \(|c_n|^2/\Delta\omega\), precisely the bin density in
+Eq.~\eqref{eq:spanwise-fs-parseval}.
+
+\subsection{One-sided spectrum and the power of a single Fourier mode}
+For separation \(r\) along the homogeneous span, let
+\(R_{uu}(r)=\langle u'(z,t)u'(z+r,t)\rangle_{z,t}\), with \(x\) and
+\(y\) held fixed. Pope defines the one-dimensional spectrum as twice the
+Fourier transform of this autocovariance, his forward transform carrying
+the factor \(1/(2\pi)\)
+\citep[\spanwisePopePage{260}{p.~225, Eq.~(6.206)}]{pope2000turbulent},
+\begin{equation}
+  E_{uu}(\kappa)\equiv\frac{1}{\pi}\int_{-\infty}^{\infty}
+     R_{uu}(r)\,\mathrm{e}^{-\mathrm{i}\kappa r}\,\mathrm{d}r .
+  \label{eq:spanwise-pope-def}
+\end{equation}
+Since \(R_{uu}\) is real and even in \(r\), \(E_{uu}\) is real and even
+in \(\kappa\). Negative wavenumbers then repeat the positive ones, and the
+definition can be rewritten as a cosine transform pair on the
+nonnegative half-axes
+\citep[\spanwisePopePage{260}{p.~225, Eqs.~(6.207)--(6.208)}]{pope2000turbulent},
+\begin{equation}
+  E_{uu}(\kappa)=\frac{2}{\pi}\int_0^\infty R_{uu}(r)\cos(\kappa r)\,\mathrm{d}r,
+  \qquad
+  R_{uu}(r)=\int_0^\infty E_{uu}(\kappa)\cos(\kappa r)\,\mathrm{d}\kappa .
+  \label{eq:spanwise-pope}
+\end{equation}
+The factor of two in Eq.~\eqref{eq:spanwise-pope-def} is added so that
+setting \(r=0\) gives \(\int_0^\infty E_{uu}(\kappa)\,\mathrm{d}\kappa
+=R_{uu}(0)=\overline{u'u'}\)
+\citep[\spanwisePopePage{260}{p.~225, Eq.~(6.209)}]{pope2000turbulent}.
+This convention assigns the full variance
+to the positive half-axis. The factor \(1/2\) enters only when the three
+component variances are summed to form the turbulent kinetic energy.
+The streamwise velocity sampled along \(z\) gives a transverse
+one-dimensional spectrum in Pope's terminology.
+
+In a periodic domain of span \(L_z\), the angular wavenumbers are
+discrete, \(\kappa_k=k\,\Delta\kappa\) with \(\Delta\kappa=2\pi/L_z\).
+Since \(R_{uu}(r+L_z)=R_{uu}(r)\) and \(R_{uu}(-r)=R_{uu}(r)\), the
+distinct separations are \(0\leq r\leq L_z/2\), and this half period
+replaces the half-axis of Eq.~\eqref{eq:spanwise-pope}. We write the
+half-range cosine expansion of \(R_{uu}\) and define the one-sided
+spectrum from its coefficients,
+\begin{equation}
+  R_{uu}(r)=\sum_{k\geq 0}2a_k\cos(\kappa_k r),
+  \qquad
+  E_{uu}(\kappa_k)=\frac{2}{\Delta\kappa}\,a_k .
+  \label{eq:spanwise-half-range}
+\end{equation}
+The factor \(2/\Delta\kappa\) is the same for every \(k\) and stays
+outside the coefficient throughout. Its 2 is the factor of
+Eq.~\eqref{eq:spanwise-pope-def}, carried by the half-range expansion,
+and \(1/\Delta\kappa\) converts a coefficient into a density.
+Equation~\eqref{eq:spanwise-half-range} is thus the periodic counterpart
+of Pope's inverse transform,
+\(R_{uu}(r)=\sum_{k\geq 0}E_{uu}(\kappa_k)\,\Delta\kappa\cos(\kappa_k r)\).
+For \(n,k\geq 1\), the half-range integrals of the cosines are
+\begin{equation}
+  \int_0^{L_z/2}\cos(\kappa_n r)\cos(\kappa_k r)\,\mathrm{d}r
+      =\frac{L_z}{4}\,\delta_{nk},
+  \qquad
+  \int_0^{L_z/2}\cos(\kappa_k r)\,\mathrm{d}r=0,
+  \qquad
+  \int_0^{L_z/2}\mathrm{d}r=\frac{L_z}{2}.
+  \label{eq:spanwise-orthogonality}
+\end{equation}
+Multiplying Eq.~\eqref{eq:spanwise-half-range} by \(\cos(\kappa_k r)\)
+and integrating therefore gives
+\begin{equation}
+  a_0=\frac{1}{L_z}\int_0^{L_z/2}R_{uu}(r)\,\mathrm{d}r,
+  \qquad
+  a_k=\frac{2}{L_z}\int_0^{L_z/2}R_{uu}(r)\cos(\kappa_k r)\,\mathrm{d}r
+  \quad (k\geq 1),
+  \label{eq:spanwise-cosine-coefficient}
+\end{equation}
+with the prefactors \(1/L_z=\Delta\kappa/(2\pi)\) and
+\(2/L_z=\Delta\kappa/\pi\). This prefactor inside the coefficient is the
+only difference between \(a_0\) and \(a_k\).
+
+The integrals are evaluated from the Fourier coefficients of the
+velocity. At each sampling time, Eq.~\eqref{eq:spanwise-fs} with \(T\)
+replaced by \(L_z\) gives the spanwise coefficient
+\begin{equation}
+  c_n(t)=\frac{\Delta\kappa}{2\pi}\int_{-L_z/2}^{L_z/2} u'(z,t)\,
+         \mathrm{e}^{-\mathrm{i}\kappa_n z}\,\mathrm{d}z,
+  \label{eq:spanwise-integral-mode}
+\end{equation}
+where \(\Delta\kappa/(2\pi)=1/L_z\). The solver samples one period at
+\(N\) evenly spaced nodes \(z_j=j\,\Delta z\), \(\Delta z=L_z/N\),
+with the coincident periodic endpoint counted once, and evaluates the
+integral on these nodes,
+\begin{equation}
+  c_n(t)=\frac{\Delta\kappa}{2\pi}\sum_{j=0}^{N-1}u'(z_j,t)\,
+         \mathrm{e}^{-\mathrm{i}\kappa_n z_j}\,\Delta z .
+  \label{eq:spanwise-nodal-mode}
+\end{equation}
+For even \(N\), the \(N\) nodal values are represented by the \(N\)
+coefficients with \(n=-N/2+1,\dots,N/2\),
+\begin{equation}
+  u'(z_j,t)=\sum_{n=-N/2+1}^{N/2}c_n(t)\,
+            \mathrm{e}^{\mathrm{i}\kappa_n z_j}.
+  \label{eq:spanwise-nodal-series}
+\end{equation}
+Because \(u'\) is real, \(c_{-n}=c_n^*\) for \(1\leq n\leq N/2-1\), and
+\(c_0\) and \(c_{N/2}\) are real. Substituting the series for both
+velocities in
+\(R_{uu}(r_s)=\langle u'(z_j,t)\,u'(z_j+r_s,t)\rangle_{z,t}\) at the
+nodal separation \(r_s=s\,\Delta z\) gives the double sum
+\begin{equation}
+  R_{uu}(r_s)
+   =\sum_{n=-N/2+1}^{N/2}\;\sum_{m=-N/2+1}^{N/2}
+     \langle c_n(t)\,c_m(t)\rangle_t\,
+     \mathrm{e}^{\mathrm{i}\kappa_n r_s}\,
+     \langle\mathrm{e}^{\mathrm{i}(\kappa_n+\kappa_m)z_j}\rangle_z .
+  \label{eq:spanwise-product}
+\end{equation}
+The time average acts on the product of the two coefficients, and the
+spanwise average on \(\mathrm{e}^{\mathrm{i}(\kappa_n+\kappa_m)z_j}\),
+the only factor that depends on the node. Over the \(N\) nodes,
+\(\langle\mathrm{e}^{\mathrm{i}(\kappa_n+\kappa_m)z_j}\rangle_z\) is one
+when \(n+m\) is a multiple of \(N\) and zero otherwise. Both indices lie
+in the range above, so \(n+m\) lies between \(-N+2\) and \(N\), and the
+terms that remain are
+\begin{equation}
+  \begin{array}{lll}
+   n=0: & m=0, & \langle c_0c_0\rangle_t=\langle c_0^2\rangle_t,\\[3pt]
+   1\leq|n|\leq N/2-1: & m=-n, &
+        \langle c_nc_{-n}\rangle_t\,\mathrm{e}^{\mathrm{i}\kappa_n r_s}
+        =\langle|c_n|^2\rangle_t\,\mathrm{e}^{\mathrm{i}\kappa_n r_s},\\[3pt]
+   n=N/2: & m=N/2, &
+        \langle c_{N/2}c_{N/2}\rangle_t\,
+        \mathrm{e}^{\mathrm{i}\kappa_{N/2} r_s}
+        =\langle|c_{N/2}|^2\rangle_t\cos(\kappa_{N/2} r_s).
+  \end{array}
+  \label{eq:spanwise-surviving}
+\end{equation}
+For \(n=N/2\), the sum \(n+m=0\) would need \(m=-N/2\), which is outside
+the range. The remaining term has \(n+m=N\), since
+\(\mathrm{e}^{\mathrm{i}(\kappa_{N/2}+\kappa_{N/2})z_j}
+=\mathrm{e}^{2\pi\mathrm{i}j}=1\) at every node, and
+\(\mathrm{e}^{\mathrm{i}\kappa_{N/2}r_s}=(-1)^s\) is real.
+For each \(k\) with \(1\leq k\leq N/2-1\), the two terms \(n=k\) and
+\(n=-k\) add to \(2\langle|c_k|^2\rangle_t\cos(\kappa_k r_s)\), whereas
+\(n=0\) and \(n=N/2\) each occur once. The double sum therefore reduces
+to
+\begin{equation}
+  R_{uu}(r)=\langle c_0^2(t)\rangle_t
+     +\sum_{n=1}^{N/2-1}2\langle|c_n(t)|^2\rangle_t\cos(\kappa_n r)
+     +\langle|c_{N/2}(t)|^2\rangle_t\cos(\kappa_{N/2} r).
+  \label{eq:spanwise-periodic-covariance}
+\end{equation}
+This holds at the nodal separations \(r=r_s\), and the cosine sum on the
+right is used for \(R_{uu}(r)\) between them. In the limit
+\(N\to\infty\) the sum extends over all \(n\geq 1\), and the modal
+variances \(\langle|c_n(t)|^2\rangle_t\) are the Fourier coefficients of
+the autocovariance, as in Pope's spectral representation of a periodic
+process
+\citep[\spanwisePopePage{721}{p.~686, Eqs.~(E.24)--(E.25)}]{pope2000turbulent}.
+Pope removes the mean over the period from the signal, so his series
+has no \(n=0\) term.
+
+Inserting Eq.~\eqref{eq:spanwise-periodic-covariance} into the
+integrals of Eq.~\eqref{eq:spanwise-cosine-coefficient} and using
+Eq.~\eqref{eq:spanwise-orthogonality} leaves, for each \(k\),
+\begin{equation}
+  \int_0^{L_z/2}R_{uu}(r)\cos(\kappa_k r)\,\mathrm{d}r=
+  \begin{cases}
+    \langle c_0^2(t)\rangle_t\,\dfrac{L_z}{2}, & k=0,\\[8pt]
+    2\langle|c_k(t)|^2\rangle_t\,\dfrac{L_z}{4}, & 1\leq k\leq N/2-1,\\[8pt]
+    \langle|c_{N/2}(t)|^2\rangle_t\,\dfrac{L_z}{4}, & k=N/2.
+  \end{cases}
+  \label{eq:spanwise-integrals}
+\end{equation}
+Multiplying by the prefactor of the coefficient and by the common
+factor \(2/\Delta\kappa\) gives the one-sided spectrum,
+\begin{equation}
+  \begin{aligned}
+   E_{uu}(\kappa_0)&=\frac{2}{\Delta\kappa}\cdot\frac{1}{L_z}\cdot
+        \langle c_0^2(t)\rangle_t\,\frac{L_z}{2}
+        =\frac{\langle c_0^2(t)\rangle_t}{\Delta\kappa},\\[4pt]
+   E_{uu}(\kappa_k)&=\frac{2}{\Delta\kappa}\cdot\frac{2}{L_z}\cdot
+        2\langle|c_k(t)|^2\rangle_t\,\frac{L_z}{4}
+        =\frac{2\langle|c_k(t)|^2\rangle_t}{\Delta\kappa},
+        \qquad 1\leq k\leq N/2-1,\\[4pt]
+   E_{uu}(\kappa_{N/2})&=\frac{2}{\Delta\kappa}\cdot\frac{2}{L_z}\cdot
+        \langle|c_{N/2}(t)|^2\rangle_t\,\frac{L_z}{4}
+        =\frac{\langle|c_{N/2}(t)|^2\rangle_t}{\Delta\kappa}.
+  \end{aligned}
+  \label{eq:spanwise-three-cases}
+\end{equation}
+The last case is the reference: one coefficient, the prefactor
+\(2/L_z\) and the integral \(L_z/4\) give the single-coefficient value
+\(\langle|c_{N/2}(t)|^2\rangle_t/\Delta\kappa\). For \(k=0\) the
+prefactor is halved and the integral is doubled, so the result is again
+the single-coefficient value. For \(1\leq k\leq N/2-1\), two
+coefficients, \(n=k\) and \(n=-k\), each contribute
+\(\langle|c_k(t)|^2\rangle_t\,L_z/4\) to the integral with
+\(\cos(\kappa_k r)\). The two contributions add, and
+\(E_{uu}(\kappa_k)\) is twice the single-coefficient value.
+
+For these interior wavenumbers,
+Eq.~\eqref{eq:spanwise-three-cases} is the periodic counterpart of
+Pope's cosine transform, Eq.~\eqref{eq:spanwise-pope},
+\begin{equation}
+  E_{uu}(\kappa_k)
+     =\frac{2a_k}{\Delta\kappa}
+     =\frac{2}{\pi}\int_0^{L_z/2}R_{uu}(r)\cos(\kappa_k r)\,\mathrm{d}r
+     =\frac{2\langle|c_k(t)|^2\rangle_t}{\Delta\kappa},
+  \qquad 1\leq k\leq N/2-1 ,
+  \label{eq:spanwise-bin}
+\end{equation}
+with \(a_k=\langle|c_k(t)|^2\rangle_t\). Pope treats a periodic process
+in the same way: the two-sided spectrum is real and even, and the
+one-sided spectrum is twice its value at nonnegative frequencies
+\citep[\spanwisePopePage{722}{p.~687, Eqs.~(E.26)--(E.29)}]{pope2000turbulent}.
+In the notation of Eq.~\eqref{eq:spanwise-ft}, let \(X_{L_z}(\kappa,t)\)
+be the transform of one period of \(u'\), so that
+\(c_k(t)=(\Delta\kappa/2\pi)\,X_{L_z}(\kappa_k,t)\). Then
+\(a_k/\Delta\kappa=(\Delta\kappa/4\pi^2)\,
+\langle|X_{L_z}(\kappa_k,t)|^2\rangle_t
+=\langle|X_{L_z}(\kappa_k,t)|^2\rangle_t/(2\pi L_z)\) is the two-sided
+mean-square density introduced above, and \(E_{uu}(\kappa_k)\) is twice
+this density.
+
+With Eq.~\eqref{eq:spanwise-three-cases},
+Eq.~\eqref{eq:spanwise-periodic-covariance} reads
+\(R_{uu}(r)=\sum_{k=0}^{N/2}E_{uu}(\kappa_k)\,\Delta\kappa
+\cos(\kappa_k r)\), and \(r=0\) gives
+\begin{equation}
+  \overline{u'u'}=R_{uu}(0)
+     =\sum_{k=0}^{N/2}E_{uu}(\kappa_k)\,\Delta\kappa ,
+  \label{eq:spanwise-dft-check}
+\end{equation}
+with no further factor. The term \(k=0\) is
+\(\langle c_0^2(t)\rangle_t\), the variance of the instantaneous
+spanwise mean. For example, a resolved spanwise cosine of amplitude
+\(A\) in an interior bin \(m\) has \(|c_m|=|c_{-m}|=A/2\) and
+contributes \(E_{uu}(\kappa_m)\,\Delta\kappa=2|c_m|^2=A^2/2\), its
+spatial mean square. The alternating record \(u'_j=A(-1)^j\) has
+\(c_{N/2}=A\) and contributes
+\(E_{uu}(\kappa_{N/2})\,\Delta\kappa=A^2\), again its mean square.
+For odd \(N\) the coefficients are \(|n|\leq (N-1)/2\), every
+\(k\geq 1\) belongs to the second case, and the third case is absent.
+
+\subsection{One-sided spectrum in the solver output}
+For comparisons across reconstruction orders, the solver uses
+\(q=\kappa H\), with bin width \(\Delta q=2\pi H/L_z\).
+It transforms instantaneous velocities and sums the squared modulus of
+each coefficient over the \(S\) accepted snapshots. Write
+\(F^{u}_k=\sum_{j=0}^{N-1}u_j\,\mathrm{e}^{-2\pi\mathrm{i}kj/N}\) for
+the unnormalized DFT of the sampled velocity \(u_j\), so that the nodal
+coefficient is \(F^{u}_k/N\), and \(\texttt{E\_uu}_k\) for the \(k\)th
+value of the VTK field \texttt{E\_uu}. For \(1\leq k\leq N/2-1\) the
+file contains the second case of Eq.~\eqref{eq:spanwise-three-cases},
+\begin{equation}
+ \texttt{E\_uu}_k=\frac{2\sum_{s=1}^{S}|F^{u}_k(t_s)|^2}
+                          {S\,N^2 U_{\rm ref}^2\,\Delta q}
+                 =\frac{E_{uu}(\kappa_k)}{U_{\rm ref}^2H},
+ \label{eq:spanwise-vtk}
+\end{equation}
+where \(\langle|c_k(t)|^2\rangle_t=\sum_{s}|F^{u}_k(t_s)|^2/(S N^2)\)
+and \(\Delta q=H\,\Delta\kappa\). For \(k=0\) and \(k=N/2\) the first
+and third cases apply: a single coefficient contributes, and the stored
+value is
+\(\sum_{s}|F^{u}_k(t_s)|^2/(S\,N^2U_{\rm ref}^2\,\Delta q)\).
+Every stored value is thus the one-sided spectrum of
+Eq.~\eqref{eq:spanwise-three-cases} divided by \(U_{\rm ref}^2H\), with
+the velocity \(u\) in place of \(u'\).
+For the resolved cosine above,
+\(\texttt{E\_uu}_m\,\Delta q=A^2/(2U_{\rm ref}^2)\), its mean square in
+units of \(U_{\rm ref}^2\). The stored values add up to the mean square
+of the velocity in the same units, with no further factor,
+\begin{equation}
+ \sum_{k=0}^{\lfloor N/2\rfloor}\texttt{E\_uu}_k\,\Delta q
+    =\frac{\langle u^2\rangle_{z,t}}{U_{\rm ref}^2}.
+ \label{eq:spanwise-vtk-sum}
+\end{equation}
+For the variance, subtract the squared mean \(U^2/U_{\rm ref}^2\)
+from this sum. Subtracting the constant \(U(x,y)\) affects only the
+zero mode. Equations for the other velocity components follow by
+replacing \(u\) with \(v\) or \(w\).
+
+\subsection{Guide to the source equations}
+The contents pages and equation pages below refer to the editions in the
+bibliography. The PDF links use one-based viewer page numbers.
+
+\noindent\textit{Complex Fourier series.}
+In \textit{Signals and Systems}, 2nd ed., the
+\spanwiseSignalsPage{10}{contents (p.~ix, PDF~10)} list Chapter~3,
+Sec.~3.5.7, \emph{Parseval's Relation for Continuous-Time Periodic Signals}.
+On \spanwiseSignalsPage{236}{p.~205 (PDF~236)}, Eq.~(3.67) gives the
+period-averaged mean square and Eq.~(3.68) identifies the contribution of
+one harmonic. With their series coefficient written as \(c_n\), these
+are our Eq.~\eqref{eq:spanwise-fs-parseval}.
+
+\noindent\textit{Fourier-transform energy density.}
+In the same book, the \spanwiseSignalsPage{11}{contents (p.~x, PDF~11)}
+list Chapter~4, Sec.~4.3.7, \emph{Parseval's Relation}.
+On \spanwiseSignalsPage{343}{p.~312 (PDF~343)}, Eq.~(4.43) gives
+the total signal energy. The paragraph following the proof identifies
+\(|X(\omega)|^2\) as the energy-density spectrum, with \(1/(2\pi)\) in
+the integration measure. Our Eq.~\eqref{eq:spanwise-ft-parseval} uses this convention.
+
+\noindent\textit{One-dimensional velocity spectrum.}
+In \textit{Turbulent Flows}, the \spanwisePopePage{10}{contents (p.~ix, PDF~10)}
+list Chapter~6, Sec.~6.5, \emph{Velocity spectra}, and Sec.~6.5.1,
+\emph{Definitions and properties}. Within that section, \emph{One-dimensional spectra}
+begins on \spanwisePopePage{259}{p.~224 (PDF~259)}.
+On \spanwisePopePage{260}{p.~225 (PDF~260)}, Eq.~(6.206) defines the
+one-dimensional spectrum as twice the Fourier transform of the two-point
+correlation, Eqs.~(6.207)--(6.208) give the cosine transform
+and its inverse, and Eq.~(6.209) states that the factor of two is added
+so that the one-sided spectral area equals the component variance.
+The forward transform with \(1/(2\pi)\) is Eq.~(D.1) on
+\spanwisePopePage{713}{p.~678 (PDF~713)}.
+
+\noindent\textit{Periodic process.}
+Appendix~E of the same book, \emph{Spectral representation of stationary
+random processes}, treats the periodic case.
+On \spanwisePopePage{719}{p.~684 (PDF~719)}, Eqs.~(E.9) and (E.11) give
+the complex series and the conjugate symmetry of its coefficients;
+Eq.~(E.17) on \spanwisePopePage{720}{p.~685 (PDF~720)} gives the
+coefficient as a period average.
+On \spanwisePopePage{721}{p.~686 (PDF~721)}, Eqs.~(E.24)--(E.25)
+identify the modal variances as the Fourier coefficients of the
+autocovariance. On \spanwisePopePage{722}{p.~687 (PDF~722)},
+Eqs.~(E.26)--(E.29) define the two-sided spectrum and the one-sided
+spectrum, twice as large and restricted to nonnegative frequencies.
+Our Eq.~\eqref{eq:spanwise-bin} applies this normalization to a finite
+periodic span by dividing \(2a_k\), the sum of the two modal variances
+\(n=\pm k\), by \(\Delta\kappa=2\pi/L_z\).
