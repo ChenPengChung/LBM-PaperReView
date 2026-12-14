@@ -1,0 +1,170 @@
+% Standalone two-page manuscript section, using the Elsevier CAS single-column class.
+% Compile with: pdflatex -no-shell-escape SL_error_propagation.tex (twice).
+% Requires the CAS class and the standard STIX and Latin Modern font packages.
+% Source audit (numbering is version-specific):
+% Charles et al.: author preprint dated 2011-10-05, Sec. 4.3, Eq. (34),
+% Proposition 9 / Eq. (38), and Proposition 10 / Eq. (40).
+% https://www.i2m.univ-amu.fr/perso/mehrenberg.m/semi_lag15.pdf
+% Latu et al.: published version, Sec. 3.3.2, p. 1623, the unnumbered
+% recurrence immediately before Eq. (3.23), then the accumulated norm bound.
+% Section 1.2 applies the general recurrence to exact characteristic tracing.
+\documentclass[a4paper,fleqn]{cas-sc}
+\usepackage[numbers,sort&compress]{natbib}
+\renewcommand{\rmdefault}{stix}
+\renewcommand{\sfdefault}{lmss}
+\shorttitle{Single-step and accumulated errors in semi-Lagrangian transport}
+\shortauthors{}
+\hypersetup{pdftitle={Single-step and accumulated errors in semi-Lagrangian transport},pdfauthor={}}
+\ExplSyntaxOn
+\cs_set:Npn \__first_footerline: {\small\rmfamily\itshape Manuscript~section~draft}
+\ExplSyntaxOff
+\newcommand{\normh}[1]{\left\lVert #1\right\rVert_{2,h}}
+\newcommand{\opnorm}[1]{\left\lVert #1\right\rVert_{\mathrm{op},h}}
+\newcommand{\Order}{\mathcal{O}}
+\begin{document}
+
+\section{Single-step and accumulated errors in semi-Lagrangian transport}
+
+\subsection{Error recurrence and fixed-time accumulation}
+
+Let $x_j=jh$, $h=L/M$, $j=0,\ldots,M-1$, be a periodic grid of length $L$, and let
+$t_n=n\Delta t$. Here $M$ is the number of nodes and $\Delta t>0$ the time step.
+For a grid vector $v$ and a linear operator $A$, use
+\begin{equation}
+ \normh{v}=\left(h\sum_{j=0}^{M-1}|v_j|^2\right)^{1/2},
+ \qquad
+ \opnorm{A}=\max_{v\ne0}\frac{\normh{A[v]}}{\normh{v}}.
+ \label{eq:norm}
+\end{equation}
+Here $\mathrm{op}$ denotes the norm induced by $\normh{\cdot}$; the maximum is
+attained because the normalized inputs form a compact unit sphere on each fixed grid.
+Let $F_j^n=f(x_j,t_n)$ sample the exact solution, and let $U^n$ be the numerical
+solution. For a linear, time-independent one-step update $P=P_{h,\Delta t}$, define
+\begin{equation}
+ U^{n+1}=P[U^n],\qquad
+ e^n=U^n-F^n,\qquad
+ d^n=P[F^n]-F^{n+1}.
+ \label{eq:definitions}
+\end{equation}
+Thus $d^n$ is the solution-value error of one update from exact data; it is
+\emph{not} divided by $\Delta t$. Linearity gives the standard error recurrence
+used in semi-Lagrangian convergence analyses~\citep{Charles2013,Latu2018}:
+\begin{equation}
+ \begin{aligned}
+ e^{n+1}
+ &=P[U^n]-F^{n+1}
+   =P[e^n]+d^n,\\
+ e^N
+ &=P^N[e^0]+\sum_{n=0}^{N-1}P^{N-1-n}[d^n],\qquad P^0=I.
+ \end{aligned}
+ \label{eq:recurrence}
+\end{equation}
+Here $I$ is the identity operator. Every $e^n$ compares with the exact solution
+at the \emph{same} time $t_n$; this algebraic identity requires no stability assumption.
+
+Assume exact initial data, $e^0=0$, and, for a fixed final time $T=N\Delta t>0$,
+\begin{equation}
+ \normh{d^n}\le C_d h^q\quad(0\le n<N),
+ \qquad
+ \max_{k=0,\ldots,N}\opnorm{P^k}\le C_s(T).
+ \label{eq:assumptions}
+\end{equation}
+The integer $q\ge2$ is the one-step error order. The subscripts $d$ and $s$
+denote \emph{defect} and \emph{stability}, respectively.
+The constants $C_d$ and $C_s(T)$
+are independent of $h$, $\Delta t$, and the step index along the refinement
+family; they may depend on $T$, the solution, and fixed method parameters.
+The triangle inequality and Eq.~\eqref{eq:recurrence} yield
+\begin{equation}
+ \begin{aligned}
+ \normh{e^N}
+ &\le \sum_{n=0}^{N-1}\opnorm{P^{N-1-n}}\normh{d^n}
+ \le C_s(T)C_d N h^q\\
+ &=C_s(T)C_d\frac{T}{\Delta t}h^q.
+ \end{aligned}
+ \label{eq:accumulation}
+\end{equation}
+In particular, let $c>0$ be a fixed transport speed and keep the Courant number
+$\lambda=c\Delta t/h>0$ fixed as $h\to0$. Then
+\begin{equation}
+ \boxed{\normh{e^1}=\normh{d^0}\le C_dh^q,\qquad
+ \normh{e^N}\le\frac{cT}{\lambda}C_s(T)C_dh^{q-1}.}
+ \label{eq:orders}
+\end{equation}
+The change in the bound follows from $N=cT/(\lambda h)$.
+For any fixed number of steps within $[0,T]$, the same sum bound retains $\Order(h^q)$.
+The fixed-time estimate is an upper bound; cancellation or exact reproduction
+may yield a smaller error.
+
+\newpage
+\subsection{Application to semi-Lagrangian transport}
+
+Consider a smooth periodic solution of $f_t+cf_x=0$ with constant $c>0$.
+The exact departure point $x_{d,j}=x_j-c\Delta t$ satisfies
+$f(x_j,t_{n+1})=f(x_{d,j},t_n)$. For an interpolation operator $I_h$ linear in the nodal values,
+\begin{equation}
+ (P[v])_j=(I_hv)(x_{d,j}),\qquad
+ d_j^n=(I_hF^n)(x_{d,j})-f(x_{d,j},t_n).
+ \label{eq:sl-defect}
+\end{equation}
+Hence the one-step arrival error equals the reconstruction error at the departure
+point. Degree-$(q-1)$ Lagrange interpolation on a fixed, uniformly scaled stencil
+gives $|d_j^n|\le C_Ih^q$ for bounded $q$th derivatives, and therefore
+$\normh{d^n}\le\sqrt{L}C_Ih^q$~\citep{Charles2013}.
+Here $C_I$ is independent of $h$ and $\Delta t$ along the fixed-Courant refinement
+family, and one may take $C_d=\sqrt{L}C_I$ in Eq.~\eqref{eq:assumptions}.
+For a single SL update initialized with exact nodal data, define
+$\widehat F^{n+1}=P[F^n]$. Then
+\begin{equation}
+ \normh{\widehat F^{n+1}-F^{n+1}}
+ =\normh{d^n}\le C_d h^q.
+ \label{eq:sl-single}
+\end{equation}
+Thus the complete one-step SL solution-value error is $\Order(h^q)$.
+Exact characteristic tracing introduces no additional trajectory error, and
+the reconstruction defect in Eq.~\eqref{eq:sl-defect} enters the update without
+an extra factor of $\Delta t$.
+
+During continued time stepping, interpolation acts on the numerical data
+$U^n=F^n+e^n$. Using Eq.~\eqref{eq:sl-defect} gives the SL form of
+Eq.~\eqref{eq:recurrence},
+\begin{equation}
+ e_j^{n+1}
+ =(I_hU^n)(x_{d,j})-f(x_{d,j},t_n)
+ =(I_he^n)(x_{d,j})+d_j^n.
+ \label{eq:sl-propagation}
+\end{equation}
+The first term propagates the accumulated error, while $d_j^n$ supplies the new
+reconstruction defect. Under the uniform power-stability condition in
+Eq.~\eqref{eq:assumptions}, each propagated defect satisfies
+$\normh{P^{N-1-n}[d^n]}\le C_s(T)C_dh^q$.
+Summing the $N$ contributions as in Eq.~\eqref{eq:accumulation} therefore gives
+\begin{equation}
+ \boxed{\normh{e^N}\le C_s(T)C_d\frac{T}{\Delta t}h^q
+ =\frac{cT}{\lambda}C_s(T)C_dh^{q-1},
+ \qquad \Delta t=\frac{\lambda}{c}h.}
+ \label{eq:sl-multiple}
+\end{equation}
+Consequently, $q$th-order reconstruction gives an $\Order(h^q)$ single-step
+error and, at fixed $T$ and $\lambda$, an $\Order(h^{q-1})$ multi-step error
+bound~\citep{Charles2013,Latu2018}.
+The factor $h^{-1}$ comes from $N=T/\Delta t$; the stability bound controls the
+propagation of each contribution. For three-node quadratic Lagrange
+interpolation, $q=3$, so these bounds are $\Order(h^3)$ and $\Order(h^2)$,
+respectively. As noted after Eq.~\eqref{eq:orders}, the multi-step bound does
+not require the observed order to be exactly $q-1$ for every solution.
+
+\begin{thebibliography}{2}
+\bibitem{Charles2013}
+F. Charles, B. Despr\'es, M. Mehrenberger,
+Enhanced convergence estimates for semi-Lagrangian schemes: Application to the
+Vlasov--Poisson equation,
+SIAM J. Numer. Anal. 51 (2013) 840--863.
+\href{https://doi.org/10.1137/110851511}{doi:10.1137/110851511}.
+\bibitem{Latu2018}
+G. Latu, M. Mehrenberger, Y. G\"u\c{c}l\"u, M. Ottaviani, E. Sonnendr\"ucker,
+Field-aligned interpolation for semi-Lagrangian gyrokinetic simulations,
+J. Sci. Comput. 74 (2018) 1601--1650.
+\href{https://doi.org/10.1007/s10915-017-0509-5}{doi:10.1007/s10915-017-0509-5}.
+\end{thebibliography}
+\end{document}
