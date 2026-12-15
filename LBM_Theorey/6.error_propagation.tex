@@ -99,9 +99,25 @@ may yield a smaller error.
 \newpage
 \subsection{Application to semi-Lagrangian transport}
 
-Consider a smooth periodic solution of $f_t+cf_x=0$ with constant $c>0$.
-The exact departure point $x_{d,j}=x_j-c\Delta t$ satisfies
-$f(x_j,t_{n+1})=f(x_{d,j},t_n)$. For an interpolation operator $I_h$ linear in the nodal values,
+Let $g$ be an arbitrary smooth $L$-periodic initial profile. For constant transport speed
+$c>0$, the advection problem and its exact solution are
+\begin{equation}
+ f_t+cf_x=0,\qquad f(x,0)=g(x),\qquad
+ \boxed{f(x,t)=g(x-ct).}
+ \label{eq:advection-exact}
+\end{equation}
+Indeed, $f_t=-cg'(x-ct)$ and $f_x=g'(x-ct)$, so the PDE and initial condition
+hold exactly. For example, $g(x)=\sin(2\pi x/L)$ gives the periodic exact
+field $f(x,t)=\sin[2\pi(x-ct)/L]$. In general, $F_j^n=g(x_j-ct_n)$.
+With the exact departure point $x_{d,j}=x_j-c\Delta t$,
+\begin{equation}
+ f(x_j,t_{n+1})
+ =g(x_j-ct_{n+1})
+ =g(x_{d,j}-ct_n)
+ =f(x_{d,j},t_n).
+ \label{eq:exact-transport}
+\end{equation}
+For an interpolation operator $I_h$ linear in the nodal values,
 \begin{equation}
  (P[v])_j=(I_hv)(x_{d,j}),\qquad
  d_j^n=(I_hF^n)(x_{d,j})-f(x_{d,j},t_n).
@@ -153,6 +169,8 @@ propagation of each contribution. For three-node quadratic Lagrange
 interpolation, $q=3$, so these bounds are $\Order(h^3)$ and $\Order(h^2)$,
 respectively. As noted after Eq.~\eqref{eq:orders}, the multi-step bound does
 not require the observed order to be exactly $q-1$ for every solution.
+In a fixed-time refinement study, each grid is compared with the same exact
+field $f(x,T)=g(x-cT)$, sampled at its own nodes, with $N\Delta t=T$.
 
 \begin{thebibliography}{2}
 \bibitem{Charles2013}
